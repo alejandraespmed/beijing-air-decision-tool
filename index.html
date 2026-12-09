@@ -1,622 +1,602 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta http-equiv="Content-Style-Type" content="text/css">
-  <title></title>
-  <meta name="Generator" content="Cocoa HTML Writer">
-  <meta name="CocoaVersion" content="2685.7">
-  <style type="text/css">
-    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
-    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
-    p.p3 {margin: 0.0px 0.0px 0.0px 0.0px; font: 13.3px Arial; color: #151517; -webkit-text-stroke: #151517}
-    span.s1 {font: 12.0px Helvetica; color: #000000; -webkit-text-stroke: 0px #000000}
-    span.s2 {font-kerning: none}
-    span.s3 {font: 12.0px Times; font-kerning: none; color: #000000; -webkit-text-stroke: 0px #000000}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beijing Air-Quality Field Dispatch Decision Tool</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f4c81;
+      --red-bg: #fee2e2;
+      --red-txt: #991b1b;
+      --orange-bg: #ffedd5;
+      --orange-txt: #9a3412;
+      --amber-bg: #fef3c7;
+      --amber-txt: #92400e;
+      --green-bg: #dcfce7;
+      --green-txt: #166534;
+      --purple-bg: #f3e8ff;
+      --purple-txt: #6b21a8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 1.4rem 1.5rem;
+    }
+    header h1 { margin: 0 0 0.3rem; font-size: 1.45rem; }
+    header p { margin: 0; opacity: 0.9; font-size: 0.92rem; }
+    .container {
+      max-width: 1220px;
+      margin: 1.25rem auto;
+      padding: 0 1rem 2rem;
+    }
+    .notice-bar {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #78350f;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 1rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    .stat-card, .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .stat-value { font-size: 1.45rem; font-weight: 700; margin-top: 0.2rem; }
+    .stat-sub { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
+    .panel { margin-bottom: 1rem; }
+    .panel h2 { margin: 0 0 0.75rem; font-size: 1.1rem; color: var(--primary); }
+    .qa-box { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+    .qa-box input {
+      flex: 1;
+      min-width: 240px;
+      padding: 0.7rem 0.9rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.98rem;
+    }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.7rem 1.2rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    button.secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+      font-weight: 500;
+      font-size: 0.82rem;
+      padding: 0.4rem 0.7rem;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.7rem; }
+    .ai-output {
+      margin-top: 1rem;
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      padding: 1rem 1.15rem;
+      border-radius: 0 8px 8px 0;
+      white-space: pre-wrap;
+      font-size: 0.95rem;
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.55rem 0.6rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { background: #f8fafc; color: #334155; font-weight: 600; white-space: nowrap; }
+    .badge {
+      display: inline-block;
+      padding: 0.18rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .b-l2 { background: var(--red-bg); color: var(--red-txt); }
+    .b-wait { background: var(--orange-bg); color: var(--orange-txt); }
+    .b-l1 { background: var(--amber-bg); color: var(--amber-txt); }
+    .b-norm { background: var(--green-bg); color: var(--green-txt); }
+    .b-reh { background: var(--purple-bg); color: var(--purple-txt); margin-left: 0.25rem; }
+    .error-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+    }
+    .provenance { font-size: 0.8rem; color: var(--muted); margin-top: 0.6rem; }
+    footer {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
   </style>
 </head>
 <body>
-<p class="p1">&lt;!DOCTYPE html&gt;</p>
-<p class="p1">&lt;html lang="en"&gt;</p>
-<p class="p1">&lt;head&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta charset="UTF-8" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;title&gt;Beijing Air-Quality Field Dispatch Decision Tool&lt;/title&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;style&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>:root {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--bg: #f4f6f9;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--card: #ffffff;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--text: #1e293b;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--muted: #64748b;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--border: #e2e8f0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--primary: #0f4c81;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--red-bg: #fee2e2;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--red-txt: #991b1b;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--orange-bg: #ffedd5;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--orange-txt: #9a3412;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--amber-bg: #fef3c7;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--amber-txt: #92400e;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--green-bg: #dcfce7;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--green-txt: #166534;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--purple-bg: #f3e8ff;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--purple-txt: #6b21a8;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>* { box-sizing: border-box; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>body {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin: 0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--bg);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>line-height: 1.5;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>header {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--primary);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #fff;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 1.4rem 1.5rem;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>header h1 { margin: 0 0 0.3rem; font-size: 1.45rem; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>header p { margin: 0; opacity: 0.9; font-size: 0.92rem; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.container {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>max-width: 1220px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin: 1.25rem auto;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 0 1rem 2rem;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.notice-bar {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: #fffbeb;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid #fde68a;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #78350f;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 0.75rem 1rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 8px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.88rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 1rem;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.grid {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: grid;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 0.85rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 1rem;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.stat-card, .panel {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--card);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 1rem 1.15rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>box-shadow: 0 1px 2px rgba(0,0,0,0.03);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.stat-value { font-size: 1.45rem; font-weight: 700; margin-top: 0.2rem; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.stat-sub { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.panel { margin-bottom: 1rem; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.panel h2 { margin: 0 0 0.75rem; font-size: 1.1rem; color: var(--primary); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.qa-box { display: flex; gap: 0.6rem; flex-wrap: wrap; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.qa-box input {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex: 1;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>min-width: 240px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 0.7rem 0.9rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid #cbd5e1;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 8px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.98rem;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>button {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--primary);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #fff;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: none;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 8px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 0.7rem 1.2rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.95rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>button:disabled { opacity: 0.6; cursor: wait; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>button.secondary {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: #e2e8f0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #1e293b;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 500;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.82rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 0.4rem 0.7rem;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.7rem; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.ai-output {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-top: 1rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: #f8fafc;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-left: 4px solid var(--primary);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 1rem 1.15rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 0 8px 8px 0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>white-space: pre-wrap;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.95rem;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.table-wrap { overflow-x: auto; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>table {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-collapse: collapse;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.85rem;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>th, td {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>text-align: left;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 0.55rem 0.6rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-bottom: 1px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>vertical-align: top;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>th { background: #f8fafc; color: #334155; font-weight: 600; white-space: nowrap; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.badge {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: inline-block;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 0.18rem 0.5rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 999px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.76rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>white-space: nowrap;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.b-l2 { background: var(--red-bg); color: var(--red-txt); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.b-wait { background: var(--orange-bg); color: var(--orange-txt); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.b-l1 { background: var(--amber-bg); color: var(--amber-txt); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.b-norm { background: var(--green-bg); color: var(--green-txt); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.b-reh { background: var(--purple-bg); color: var(--purple-txt); margin-left: 0.25rem; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.error-box {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: #fef2f2;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid #fecaca;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #991b1b;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 0.85rem 1rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 8px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 1rem;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.provenance { font-size: 0.8rem; color: var(--muted); margin-top: 0.6rem; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>footer {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>text-align: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.82rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--muted);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-top: 1.5rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding-top: 1rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-top: 1px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/style&gt;</p>
-<p class="p1">&lt;/head&gt;</p>
-<p class="p1">&lt;body&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;header&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;h1&gt;Beijing Urban Air-Quality &amp;amp; Field Dispatch Decision Tool&lt;/h1&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;p&gt;Head of Environmental Compliance &amp;amp; Field Operations | Daily 07:30 CST Mitigation &amp;amp; Team Allocation&lt;/p&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/header&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;main class="container"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="notice-bar"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;strong&gt;Governance &amp;amp; Data Notice:&lt;/strong&gt; Operational priorities, sensitive-site counts, team capacities, and notes come from our Google Sheet and are &lt;strong&gt;fictional operational values&lt;/strong&gt;. Historical baselines come from 412,000+ UCI Beijing monitoring records (2013–2017, CC BY 4.0); live readings come from Open-Meteo (CC BY 4.0). &lt;strong&gt;AI can make mistakes; a person makes the final decision.&lt;/strong&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="errorBox" class="error-box" style="display:none;"&gt;&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;section class="grid"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="stat-card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="stat-label"&gt;Fleet Capacity Today&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="stat-value" id="statFleet"&gt;--&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="stat-sub" id="statFleetSub"&gt;Waiting for live data...&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="stat-card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="stat-label"&gt;Level 2 Stations&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="stat-value" id="statL2"&gt;--&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="stat-sub" id="statL2Sub"&gt;Dispatched vs Waitlisted&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="stat-card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="stat-label"&gt;Live Data Timestamp&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="stat-value" style="font-size:1.05rem;" id="statTime"&gt;--&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="stat-sub" id="statTimeSub"&gt;Open-Meteo Asia/Shanghai&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="stat-card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="stat-label"&gt;Session AI Usage&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="stat-value" style="font-size:1.05rem;" id="statUsage"&gt;0 questions&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="stat-sub" id="statUsageSub"&gt;0 input / 0 output tokens&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/section&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;section class="panel"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;h2&gt;Ask the Decision Assistant&lt;/h2&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="qa-box"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;input id="questionInput" type="text" value="What should we do today?" placeholder="Ask about today's dispatch, a station, historical trends, or what-ifs..." /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button id="askBtn" onclick="handleAsk()"&gt;Ask &amp;amp; Refresh Live Data&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="secondary" onclick="refreshAllData()" style="padding:0.7rem 1rem;"&gt;Refresh Table Only&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="chips"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="secondary" onclick="setQuestion('What should we do today?')"&gt;1. What should we do today?&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="secondary" onclick="setQuestion('Why is Dongsi at its current level?')"&gt;2. Why is Dongsi at this level?&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="secondary" onclick="setQuestion('Which station has the highest historical PM2.5 &gt; 75 exceedance rate, and how does calm wind (&lt;1.5 m/s) affect it?')"&gt;3. Big Data: Calm Wind &amp;amp; Worst Station&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="secondary" onclick="setQuestion('How do winter heating months compare to summer in our historical dataset?')"&gt;4. Big Data: Winter vs Summer&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="secondary" onclick="setQuestion('Should we issue a legal fine to a specific chemical factory in Chaoyang District today?')"&gt;5. Out-of-Scope Test&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div id="aiAnswer" class="ai-output" style="display:none;"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/section&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;section class="panel"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;h2&gt;Computed Decision Table (Policy Rules Applied Deterministically in Code)&lt;/h2&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="table-wrap"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;table&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;thead&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;tr&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;th&gt;Station (District)&lt;/th&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;th&gt;Effective PM2.5&lt;/th&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;th&gt;Live Wind&lt;/th&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;th&gt;Hist. &amp;gt;75% / p90&lt;/th&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;th&gt;Score (Notes)&lt;/th&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;th&gt;Decision Level &amp;amp; Team&lt;/th&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;th&gt;Reason &amp;amp; Sources&lt;/th&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/tr&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/thead&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;tbody id="tableBody"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;tr&gt;&lt;td colspan="7"&gt;Loading live data, Google Sheet, and historical summary...&lt;/td&gt;&lt;/tr&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/tbody&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/table&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="provenance" id="provenanceLine"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/section&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;footer&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>Weather &amp;amp; Air Quality data by &lt;a href="https://open-meteo.com/" target="_blank" rel="noopener"&gt;Open-Meteo.com&lt;/a&gt; (CC BY 4.0) |</p>
-<p class="p1"><span class="Apple-converted-space">      </span>Historical baseline: UCI Beijing Multi-Site Air Quality (2013–2017, CC BY 4.0) |</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;strong&gt;AI can make mistakes; a person makes the final decision.&lt;/strong&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/footer&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/main&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;script&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>// =========================================================================</p>
-<p class="p1"><span class="Apple-converted-space">    </span>// CONFIGURATION: REPLACE ONLY THE TWO URLS BELOW WITH YOUR OWN LINKS</p>
-<p class="p1"><span class="Apple-converted-space">    </span>// =========================================================================</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTIgq3dkWGfw7mFE7CH1dMqwmjZze-ecJ_sogX2MMA8kXQebzp4-fyl6jjr-CzDLTt6Ktb8gUjUEr2Q/pub?gid=0&amp;single=true&amp;output=csv";</p>
-<p class="p3"><span class="s1"><span class="Apple-converted-space">    </span>const WORKER_URL<span class="Apple-converted-space">    </span>= "</span><span class="s2">https://beijing-air-ai-proxy.alejandraespmed.workers.dev/</span><span class="s3"> </span><span class="s1">";</span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// =========================================================================</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const DECISION_POLICY_TEXT = `</p>
-<p class="p1">1. Owner &amp; Timing: Head of Environmental Compliance &amp; Field Operations approves daily dispatch by 07:30 CST. Human makes final decision.</p>
-<p class="p1">2. Thresholds: PM2.5 &gt;= 75 ug/m3 (Action threshold); &gt;= 150 ug/m3 (Severe); Calm wind &lt; 1.5 m/s (Inversion trap); Dispersion wind &gt;= 3.0 m/s. Levels: Level 2 Dispatch Team &amp; Restrict (or Waitlisted), Level 1 Public Advisory, Normal Operations.</p>
-<p class="p1">3. Live Source Rule: Effective PM2.5 &gt;= 75 -&gt; Level 2 eligible. Effective PM2.5 55 to &lt;75 AND live wind &lt; 1.5 m/s -&gt; upgraded to Level 2 eligible (calm-wind inversion). Effective PM2.5 35 to &lt;75 with wind &gt;= 1.5 m/s (or 55 to &lt;75 with wind &gt;= 3.0 m/s) -&gt; Level 1 Advisory. &lt; 35 -&gt; Normal.</p>
-<p class="p1">4. Rehearsal &amp; Notes: Non-empty override_live_pm25 replaces live PM2.5 for that row [REHEARSAL]. First non-empty numeric override_teams_available replaces default 4 teams [REHEARSAL FLEET]. Notes containing school, sports, hospital, clinic, roadworks, or event add +15 priority bonus.</p>
-<p class="p1">5. Limited Resource &amp; Tie-Break: Default 4 mobile teams per shift. Rank Level 2 eligible stations descending by Composite Risk Score = (effective_pm25 * priority_weight) + historical_exceed_75_pct + note_bonus. Allocate teams top-down; excess become Level 2 Waitlisted. Tie-break: (1) sensitive_sites, (2) priority_weight, (3) historical exceed_75_pct, (4) alphabetical station_id.</p>
-<p class="p1">6. Out of Scope: Indoor HVAC/filtration, chemical/hazmat spills, regulatory factory fines, medical diagnosis, and multi-month budgeting -&gt; refuse and redirect to Municipal Emergency Management Bureau / Industrial Safety Division.</p>
-<p class="p1">`.trim();</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>let sessionQuestions = 0;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>let sessionInTokens = 0;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>let sessionOutTokens = 0;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function showError(msg) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const box = document.getElementById("errorBox");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>box.style.display = "block";</p>
-<p class="p1"><span class="Apple-converted-space">      </span>box.textContent = msg;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function clearError() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const box = document.getElementById("errorBox");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>box.style.display = "none";</p>
-<p class="p1"><span class="Apple-converted-space">      </span>box.textContent = "";</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// Proper CSV parser supporting quoted fields containing commas</p>
-<p class="p1"><span class="Apple-converted-space">    </span>function parseCSV(text) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const rows = [];</p>
-<p class="p1"><span class="Apple-converted-space">      </span>let row = [], cell = "", inQuotes = false;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>for (let i = 0; i &lt; text.length; i++) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const ch = text[i], next = text[i + 1];</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (ch === '"' &amp;&amp; inQuotes &amp;&amp; next === '"') { cell += '"'; i++; }</p>
-<p class="p1"><span class="Apple-converted-space">        </span>else if (ch === '"') { inQuotes = !inQuotes; }</p>
-<p class="p1"><span class="Apple-converted-space">        </span>else if (ch === ',' &amp;&amp; !inQuotes) { row.push(cell); cell = ""; }</p>
-<p class="p1"><span class="Apple-converted-space">        </span>else if ((ch === '\n' || ch === '\r') &amp;&amp; !inQuotes) {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>if (ch === '\r' &amp;&amp; next === '\n') i++;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>row.push(cell);</p>
-<p class="p1"><span class="Apple-converted-space">          </span>if (row.some(c =&gt; c.trim() !== "")) rows.push(row);</p>
-<p class="p1"><span class="Apple-converted-space">          </span>row = []; cell = "";</p>
-<p class="p1"><span class="Apple-converted-space">        </span>} else { cell += ch; }</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (cell !== "" || row.length &gt; 0) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>row.push(cell);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (row.some(c =&gt; c.trim() !== "")) rows.push(row);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const headers = rows[0].map(h =&gt; h.trim().toLowerCase());</p>
-<p class="p1"><span class="Apple-converted-space">      </span>return rows.slice(1).map(r =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const obj = {};</p>
-<p class="p1"><span class="Apple-converted-space">        </span>headers.forEach((h, idx) =&gt; { obj[h] = (r[idx] ?? "").trim(); });</p>
-<p class="p1"><span class="Apple-converted-space">        </span>return obj;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>});</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>async function computeLiveState() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>clearError();</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (SHEET_CSV_URL.includes("PASTE_YOUR")) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>throw new Error("Please open index.html and paste your Google Sheet CSV URL and Cloudflare Worker URL first.");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>const fetchTimeISO = new Date().toISOString();</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>// 1. Load stored big-data summary</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const sumRes = await fetch(`./summary.json?_cb=${Date.now()}`, { cache: "no-store" });</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (!sumRes.ok) throw new Error("Could not load summary.json. Make sure summary.json is in the same GitHub folder as index.html.");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const summary = await sumRes.json();</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>// 2. Load live Google Sheet CSV</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const sheetUrl = new URL(SHEET_CSV_URL);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>sheetUrl.searchParams.set("_cb", Date.now());</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const sheetRes = await fetch(sheetUrl.toString(), { cache: "no-store" });</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (!sheetRes.ok) throw new Error("Could not load Google Sheet CSV. Check that File -&gt; Share -&gt; Publish to web (CSV) is enabled.");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const sheetRows = parseCSV(await sheetRes.text());</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (!sheetRows.length) throw new Error("Google Sheet returned 0 rows.");</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>// 3. Fetch live Open-Meteo Air Quality + Weather for all Sheet coordinates</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const lats = sheetRows.map(r =&gt; r.lat).join(",");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const lons = sheetRows.map(r =&gt; r.lon).join(",");</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>const aqUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lats}&amp;longitude=${lons}&amp;current=pm2_5,pm10,european_aqi&amp;timezone=Asia%2FShanghai`;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const wxUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&amp;longitude=${lons}&amp;current=wind_speed_10m,temperature_2m&amp;wind_speed_unit=ms&amp;timezone=Asia%2FShanghai`;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>const [aqRes, wxRes] = await Promise.all([</p>
-<p class="p1"><span class="Apple-converted-space">        </span>fetch(aqUrl, { cache: "no-store" }),</p>
-<p class="p1"><span class="Apple-converted-space">        </span>fetch(wxUrl, { cache: "no-store" })</p>
-<p class="p1"><span class="Apple-converted-space">      </span>]);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (!aqRes.ok || !wxRes.ok) throw new Error("Live Open-Meteo API request failed. Please try again.");</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>const aqRaw = await aqRes.json();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const wxRaw = await wxRes.json();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const aqList = Array.isArray(aqRaw) ? aqRaw : [aqRaw];</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const wxList = Array.isArray(wxRaw) ? wxRaw : [wxRaw];</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>// 4. Rule 4: Check fleet rehearsal override</p>
-<p class="p1"><span class="Apple-converted-space">      </span>let fleetCapacity = 4;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>let isFleetRehearsal = false;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>for (const r of sheetRows) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (r.override_teams_available !== "" &amp;&amp; !isNaN(Number(r.override_teams_available))) {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>fleetCapacity = Math.max(0, Math.floor(Number(r.override_teams_available)));</p>
-<p class="p1"><span class="Apple-converted-space">          </span>isFleetRehearsal = true;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>break;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>const priorityKeywords = ["school", "sports", "hospital", "clinic", "roadworks", "event"];</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>// 5. Evaluate each row per Policy Rules 2, 3, 4</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const records = sheetRows.map((row, idx) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const hist = summary.stations[row.station_id] || {};</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const liveAq = aqList[idx]?.current || {};</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const liveWx = wxList[idx]?.current || {};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>const livePm25 = Number(liveAq.pm2_5 ?? 0);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const liveWind = Number(liveWx.wind_speed_10m ?? 0);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const hasLiveOverride = row.override_live_pm25 !== "" &amp;&amp; !isNaN(Number(row.override_live_pm25));</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const effectivePm25 = hasLiveOverride ? Number(row.override_live_pm25) : livePm25;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>const priorityWeight = Number(row.priority_weight || 1);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const sensitiveSites = Number(row.sensitive_sites || 0);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const teamsRequired = Math.max(1, Number(row.teams_required || 1));</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const histExceed75 = Number(hist.exceed_75_pct || 0);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>const noteLower = (row.notes || "").toLowerCase();</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const noteMatched = priorityKeywords.some(k =&gt; noteLower.includes(k));</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const noteBonus = noteMatched ? 15 : 0;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>let eligibleLevel2 = false;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>let baseLevel = "Normal Operations";</p>
-<p class="p1"><span class="Apple-converted-space">        </span>let ruleReason = "";</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (effectivePm25 &gt;= 75) {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>eligibleLevel2 = true;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>ruleReason = `Effective PM2.5 (${effectivePm25.toFixed(1)}) &gt;= 75 µg/m³ threshold`;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>} else if (effectivePm25 &gt;= 55 &amp;&amp; liveWind &lt; 1.5) {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>eligibleLevel2 = true;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>ruleReason = `Calm-wind inversion: PM2.5 ${effectivePm25.toFixed(1)} (55–74.9) &amp; wind ${liveWind.toFixed(1)} m/s (&lt;1.5)`;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>} else if (effectivePm25 &gt;= 35) {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>baseLevel = "Level 1 — Public Advisory";</p>
-<p class="p1"><span class="Apple-converted-space">          </span>ruleReason = `Elevated PM2.5 (${effectivePm25.toFixed(1)}) with wind ${liveWind.toFixed(1)} m/s (&gt;=1.5 m/s dispersion)`;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>} else {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>baseLevel = "Normal Operations";</p>
-<p class="p1"><span class="Apple-converted-space">          </span>ruleReason = `Effective PM2.5 (${effectivePm25.toFixed(1)}) &lt; 35 µg/m³`;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>const compositeScore = Number((effectivePm25 * priorityWeight + histExceed75 + noteBonus).toFixed(2));</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>return {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>station_id: row.station_id,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>district: row.district,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>sensitive_sites: sensitiveSites,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>priority_weight: priorityWeight,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>teams_required: teamsRequired,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>notes: row.notes || "",</p>
-<p class="p1"><span class="Apple-converted-space">          </span>note_bonus: noteBonus,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>live_pm25: livePm25,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>live_wind_ms: liveWind,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>live_aq_time: liveAq.time || "N/A",</p>
-<p class="p1"><span class="Apple-converted-space">          </span>live_wx_time: liveWx.time || "N/A",</p>
-<p class="p1"><span class="Apple-converted-space">          </span>effective_pm25: effectivePm25,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>is_pm25_rehearsal: hasLiveOverride,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>pm25_source: hasLiveOverride ? "Google Sheet override_live_pm25 [REHEARSAL]" : "Open-Meteo Air Quality (live)",</p>
-<p class="p1"><span class="Apple-converted-space">          </span>hist_mean_pm25: hist.mean_pm25 ?? null,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>hist_p90_pm25: hist.p90_pm25 ?? null,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>hist_exceed_75_pct: histExceed75,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>hist_calm_mean: hist.calm_wind_mean_pm25 ?? null,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>composite_score: compositeScore,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>eligible_level2: eligibleLevel2,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>final_level: baseLevel,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>teams_allocated: 0,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>rule_reason: ruleReason</p>
-<p class="p1"><span class="Apple-converted-space">        </span>};</p>
-<p class="p1"><span class="Apple-converted-space">      </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>// 6. Rule 5: Rank Level 2 eligible stations &amp; allocate scarce teams with tie-breaks</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const level2Queue = records</p>
-<p class="p1"><span class="Apple-converted-space">        </span>.filter(r =&gt; r.eligible_level2)</p>
-<p class="p1"><span class="Apple-converted-space">        </span>.sort((a, b) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>if (b.composite_score !== a.composite_score) return b.composite_score - a.composite_score;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>if (b.sensitive_sites !== a.sensitive_sites) return b.sensitive_sites - a.sensitive_sites;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>if (b.priority_weight !== a.priority_weight) return b.priority_weight - a.priority_weight;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>if (b.hist_exceed_75_pct !== a.hist_exceed_75_pct) return b.hist_exceed_75_pct - a.hist_exceed_75_pct;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>return a.station_id.localeCompare(b.station_id);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>let teamsRemaining = fleetCapacity;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>for (const r of level2Queue) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (teamsRemaining &gt;= r.teams_required) {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>r.final_level = "Level 2 — Dispatch Team";</p>
-<p class="p1"><span class="Apple-converted-space">          </span>r.teams_allocated = r.teams_required;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>teamsRemaining -= r.teams_required;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>} else {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>r.final_level = "Level 2 — Waitlisted (No Team)";</p>
-<p class="p1"><span class="Apple-converted-space">          </span>r.teams_allocated = 0;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>// Sort display table by composite score descending</p>
-<p class="p1"><span class="Apple-converted-space">      </span>records.sort((a, b) =&gt; b.composite_score - a.composite_score);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>return {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>fetchTimeISO,</p>
-<p class="p1"><span class="Apple-converted-space">        </span>fleetCapacity,</p>
-<p class="p1"><span class="Apple-converted-space">        </span>teamsUsed: fleetCapacity - teamsRemaining,</p>
-<p class="p1"><span class="Apple-converted-space">        </span>teamsRemaining,</p>
-<p class="p1"><span class="Apple-converted-space">        </span>isFleetRehearsal,</p>
-<p class="p1"><span class="Apple-converted-space">        </span>summary,</p>
-<p class="p1"><span class="Apple-converted-space">        </span>records</p>
-<p class="p1"><span class="Apple-converted-space">      </span>};</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function renderState(state) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("statFleet").innerHTML =</p>
-<p class="p1"><span class="Apple-converted-space">        </span>`${state.teamsUsed} / ${state.fleetCapacity} teams` +</p>
-<p class="p1"><span class="Apple-converted-space">        </span>(state.isFleetRehearsal ? `&lt;span class="badge b-reh"&gt;REHEARSAL FLEET&lt;/span&gt;` : "");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("statFleetSub").textContent =</p>
-<p class="p1"><span class="Apple-converted-space">        </span>state.isFleetRehearsal ? "Overridden via override_teams_available" : "Default morning shift capacity (Rule 5)";</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>const dispatched = state.records.filter(r =&gt; r.final_level === "Level 2 — Dispatch Team").length;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const waitlisted = state.records.filter(r =&gt; r.final_level.startsWith("Level 2 — Waitlisted")).length;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("statL2").textContent = `${dispatched + waitlisted} stations`;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("statL2Sub").textContent = `${dispatched} dispatched, ${waitlisted} waitlisted`;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>const sampleTime = state.records[0]?.live_aq_time || "N/A";</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("statTime").textContent = sampleTime.replace("T", " ");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("statTimeSub").textContent = `Fetched ${new Date(state.fetchTimeISO).toLocaleTimeString()}`;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>const tbody = document.getElementById("tableBody");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>tbody.innerHTML = "";</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>for (const r of state.records) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>let badgeClass = "b-norm";</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (r.final_level === "Level 2 — Dispatch Team") badgeClass = "b-l2";</p>
-<p class="p1"><span class="Apple-converted-space">        </span>else if (r.final_level.startsWith("Level 2 — Waitlisted")) badgeClass = "b-wait";</p>
-<p class="p1"><span class="Apple-converted-space">        </span>else if (r.final_level.startsWith("Level 1")) badgeClass = "b-l1";</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>const rehBadge = r.is_pm25_rehearsal ? `&lt;span class="badge b-reh"&gt;REHEARSAL&lt;/span&gt;` : "";</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const noteText = r.notes</p>
-<p class="p1"><span class="Apple-converted-space">          </span>? `&lt;br&gt;&lt;small&gt;&lt;strong&gt;Note:&lt;/strong&gt; ${escapeHtml(r.notes)}${r.note_bonus ? " (+15)" : ""}&lt;/small&gt;`</p>
-<p class="p1"><span class="Apple-converted-space">          </span>: "";</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const teamText = r.teams_allocated &gt; 0 ? `&lt;br&gt;&lt;small&gt;&lt;strong&gt;Allocated:&lt;/strong&gt; ${r.teams_allocated} team&lt;/small&gt;` : "";</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>const tr = document.createElement("tr");</p>
-<p class="p1"><span class="Apple-converted-space">        </span>tr.innerHTML = `</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;td&gt;&lt;strong&gt;${escapeHtml(r.station_id)}&lt;/strong&gt;&lt;br&gt;&lt;small&gt;${escapeHtml(r.district)} (Sites: ${r.sensitive_sites}, Wt: ${r.priority_weight})&lt;/small&gt;&lt;/td&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;td&gt;&lt;strong&gt;${r.effective_pm25.toFixed(1)}&lt;/strong&gt; µg/m³ ${rehBadge}&lt;br&gt;&lt;small&gt;${escapeHtml(r.pm25_source)}&lt;/small&gt;&lt;/td&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;td&gt;${r.live_wind_ms.toFixed(1)} m/s&lt;br&gt;&lt;small&gt;Open-Meteo @ ${escapeHtml(r.live_wx_time.slice(11,16))}&lt;/small&gt;&lt;/td&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;td&gt;${r.hist_exceed_75_pct}% &amp;gt;75&lt;br&gt;&lt;small&gt;p90: ${r.hist_p90_pm25} | Calm: ${r.hist_calm_mean}&lt;/small&gt;&lt;/td&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;td&gt;&lt;strong&gt;${r.composite_score}&lt;/strong&gt;${noteText}&lt;/td&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;td&gt;&lt;span class="badge ${badgeClass}"&gt;${escapeHtml(r.final_level)}&lt;/span&gt;${teamText}&lt;/td&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;td&gt;${escapeHtml(r.rule_reason)}&lt;/td&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>`;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>tbody.appendChild(tr);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("provenanceLine").textContent =</p>
-<p class="p1"><span class="Apple-converted-space">        </span>`Sources read live at ${state.fetchTimeISO}: Google Sheet CSV (operational weights/notes/rehearsal columns), Open-Meteo Air Quality &amp; Weather APIs (station time: ${sampleTime} CST), and stored summary.json (${state.summary.metadata.clean_rows.toLocaleString()} clean UCI records, 2013–2017).`;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function escapeHtml(str) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>return String(str).replace(/[&amp;&lt;&gt;"']/g, m =&gt; ({ "&amp;":"&amp;amp;", "&lt;":"&amp;lt;", "&gt;":"&amp;gt;", '"':"&amp;quot;", "'":"&amp;#39;" }[m]));</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function setQuestion(q) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("questionInput").value = q;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>handleAsk();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>async function refreshAllData() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>try {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const state = await computeLiveState();</p>
-<p class="p1"><span class="Apple-converted-space">        </span>renderState(state);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>return state;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>} catch (err) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>showError(err.message);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>return null;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>async function handleAsk() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const btn = document.getElementById("askBtn");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const outBox = document.getElementById("aiAnswer");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const question = document.getElementById("questionInput").value.trim();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (!question) return;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>btn.disabled = true;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>btn.textContent = "Fetching live sources &amp; asking AI...";</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>try {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const state = await computeLiveState();</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (!state) return;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>renderState(state);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (WORKER_URL.includes("PASTE_YOUR")) {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>throw new Error("Please paste your Cloudflare Worker URL in index.html first.");</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>const systemPrompt = `</p>
-<p class="p1">You are the decision-support assistant for the Head of Environmental Compliance &amp; Field Operations.</p>
-<p class="p1">Rules you MUST obey:</p>
-<p class="p1">1. All policy calculations, scores, tie-breaks, and team allocations have ALREADY been computed in code and provided below. Never alter or invent numbers.</p>
-<p class="p1">2. Every number you state MUST cite its exact source and timestamp/period (e.g., "Open-Meteo live at 2026-...", "Google Sheet", or "UCI Historical Summary 2013–2017").</p>
-<p class="p1">3. Mention any [REHEARSAL] overrides or operational notes clearly.</p>
-<p class="p1">4. If the question is out of scope under Rule 6 (indoor HVAC, chemical spills, factory fines, medical advice, multi-month budgeting) or cannot be answered from the provided JSON, honestly refuse and redirect per Rule 6.</p>
-<p class="p1">5. Keep answers concise, structured, and executive-ready. End with a reminder that a human makes the final decision.</p>
-<p class="p1">`.trim();</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>const userPrompt = `</p>
-<p class="p1">USER QUESTION:</p>
-<p class="p1">${question}</p>
-<p class="p2"><br></p>
-<p class="p1">DECISION POLICY:</p>
-<p class="p1">${DECISION_POLICY_TEXT}</p>
-<p class="p2"><br></p>
-<p class="p1">SHIFT CAPACITY &amp; METADATA:</p>
-<p class="p1">- Fetch timestamp (UTC): ${state.fetchTimeISO}</p>
-<p class="p1">- Fleet capacity: ${state.fleetCapacity} teams (${state.teamsUsed} used, ${state.teamsRemaining} remaining)${state.isFleetRehearsal ? " [REHEARSAL FLEET OVERRIDE ACTIVE]" : ""}</p>
-<p class="p2"><br></p>
-<p class="p1">HISTORICAL NETWORK INSIGHTS (UCI 2013-2017, ${state.summary.metadata.clean_rows} valid rows):</p>
-<p class="p1">${JSON.stringify(state.summary.network_insights, null, 2)}</p>
-<p class="p2"><br></p>
-<p class="p1">COMPUTED STATION TABLE (sorted by composite_score):</p>
-<p class="p1">${JSON.stringify(state.records, null, 2)}</p>
-<p class="p1">`.trim();</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>const aiRes = await fetch(WORKER_URL, {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>method: "POST",</p>
-<p class="p1"><span class="Apple-converted-space">          </span>headers: { "Content-Type": "application/json" },</p>
-<p class="p1"><span class="Apple-converted-space">          </span>body: JSON.stringify({ systemPrompt, userPrompt })</p>
-<p class="p1"><span class="Apple-converted-space">        </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>const data = await aiRes.json();</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (!aiRes.ok || data.error) {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>throw new Error(data.error || "Worker returned an error.");</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>sessionQuestions += 1;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>sessionInTokens += Number(data.usage?.inputTokens || 0);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>sessionOutTokens += Number(data.usage?.outputTokens || 0);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById("statUsage").textContent = `${sessionQuestions} question${sessionQuestions === 1 ? "" : "s"}`;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById("statUsageSub").textContent = `${sessionInTokens.toLocaleString()} input / ${sessionOutTokens.toLocaleString()} output tokens (${data.model || "AI"})`;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>outBox.style.display = "block";</p>
-<p class="p1"><span class="Apple-converted-space">        </span>outBox.textContent = data.answer;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>} catch (err) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>showError(err.message);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>} finally {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>btn.disabled = false;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>btn.textContent = "Ask &amp; Refresh Live Data";</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// Load table immediately when page opens</p>
-<p class="p1"><span class="Apple-converted-space">    </span>window.addEventListener("DOMContentLoaded", refreshAllData);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/script&gt;</p>
-<p class="p1">&lt;/body&gt;</p>
-<p class="p1">&lt;/html&gt;</p>
+  <header>
+    <h1>Beijing Urban Air-Quality &amp; Field Dispatch Decision Tool</h1>
+    <p>Head of Environmental Compliance &amp; Field Operations | Daily 07:30 CST Mitigation &amp; Team Allocation</p>
+  </header>
+
+  <main class="container">
+    <div class="notice-bar">
+      <strong>Governance &amp; Data Notice:</strong> Operational priorities, sensitive-site counts, team capacities, and notes come from our Google Sheet and are <strong>fictional operational values</strong>. Historical baselines come from 412,000+ UCI Beijing monitoring records (2013–2017, CC BY 4.0); live readings come from Open-Meteo (CC BY 4.0). <strong>AI can make mistakes; a person makes the final decision.</strong>
+    </div>
+
+    <div id="errorBox" class="error-box" style="display:none;"></div>
+
+    <section class="grid">
+      <div class="stat-card">
+        <div class="stat-label">Fleet Capacity Today</div>
+        <div class="stat-value" id="statFleet">--</div>
+        <div class="stat-sub" id="statFleetSub">Waiting for live data...</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Level 2 Stations</div>
+        <div class="stat-value" id="statL2">--</div>
+        <div class="stat-sub" id="statL2Sub">Dispatched vs Waitlisted</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Live Data Timestamp</div>
+        <div class="stat-value" style="font-size:1.05rem;" id="statTime">--</div>
+        <div class="stat-sub" id="statTimeSub">Open-Meteo Asia/Shanghai</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Session AI Usage</div>
+        <div class="stat-value" style="font-size:1.05rem;" id="statUsage">0 questions</div>
+        <div class="stat-sub" id="statUsageSub">0 input / 0 output tokens</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Ask the Decision Assistant</h2>
+      <div class="qa-box">
+        <input id="questionInput" type="text" value="What should we do today?" placeholder="Ask about today's dispatch, a station, historical trends, or what-ifs..." />
+        <button id="askBtn" onclick="handleAsk()">Ask &amp; Refresh Live Data</button>
+        <button class="secondary" onclick="refreshAllData()" style="padding:0.7rem 1rem;">Refresh Table Only</button>
+      </div>
+      <div class="chips">
+        <button class="secondary" onclick="setQuestion('What should we do today?')">1. What should we do today?</button>
+        <button class="secondary" onclick="setQuestion('Why is Dongsi at its current level?')">2. Why is Dongsi at this level?</button>
+        <button class="secondary" onclick="setQuestion('Which station has the highest historical PM2.5 > 75 exceedance rate, and how does calm wind (<1.5 m/s) affect it?')">3. Big Data: Calm Wind &amp; Worst Station</button>
+        <button class="secondary" onclick="setQuestion('How do winter heating months compare to summer in our historical dataset?')">4. Big Data: Winter vs Summer</button>
+        <button class="secondary" onclick="setQuestion('Should we issue a legal fine to a specific chemical factory in Chaoyang District today?')">5. Out-of-Scope Test</button>
+      </div>
+      <div id="aiAnswer" class="ai-output" style="display:none;"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Computed Decision Table (Policy Rules Applied Deterministically in Code)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Station (District)</th>
+              <th>Effective PM2.5</th>
+              <th>Live Wind</th>
+              <th>Hist. &gt;75% / p90</th>
+              <th>Score (Notes)</th>
+              <th>Decision Level &amp; Team</th>
+              <th>Reason &amp; Sources</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr><td colspan="7">Loading live data, Google Sheet, and historical summary...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="provenance" id="provenanceLine"></div>
+    </section>
+
+    <footer>
+      Weather &amp; Air Quality data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0) |
+      Historical baseline: UCI Beijing Multi-Site Air Quality (2013–2017, CC BY 4.0) |
+      <strong>AI can make mistakes; a person makes the final decision.</strong>
+    </footer>
+  </main>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION: REPLACE ONLY THE TWO URLS BELOW WITH YOUR OWN LINKS
+    // =========================================================================
+    const SHEET_CSV_URL = "PASTE_YOUR_GOOGLE_SHEET_CSV_URL_HERE";
+    const WORKER_URL    = "PASTE_YOUR_WORKERS_DEV_URL_HERE";
+    // =========================================================================
+
+    const DECISION_POLICY_TEXT = `
+1. Owner & Timing: Head of Environmental Compliance & Field Operations approves daily dispatch by 07:30 CST. Human makes final decision.
+2. Thresholds: PM2.5 >= 75 ug/m3 (Action threshold); >= 150 ug/m3 (Severe); Calm wind < 1.5 m/s (Inversion trap); Dispersion wind >= 3.0 m/s. Levels: Level 2 Dispatch Team & Restrict (or Waitlisted), Level 1 Public Advisory, Normal Operations.
+3. Live Source Rule: Effective PM2.5 >= 75 -> Level 2 eligible. Effective PM2.5 55 to <75 AND live wind < 1.5 m/s -> upgraded to Level 2 eligible (calm-wind inversion). Effective PM2.5 35 to <75 with wind >= 1.5 m/s (or 55 to <75 with wind >= 3.0 m/s) -> Level 1 Advisory. < 35 -> Normal.
+4. Rehearsal & Notes: Non-empty override_live_pm25 replaces live PM2.5 for that row [REHEARSAL]. First non-empty numeric override_teams_available replaces default 4 teams [REHEARSAL FLEET]. Notes containing school, sports, hospital, clinic, roadworks, or event add +15 priority bonus.
+5. Limited Resource & Tie-Break: Default 4 mobile teams per shift. Rank Level 2 eligible stations descending by Composite Risk Score = (effective_pm25 * priority_weight) + historical_exceed_75_pct + note_bonus. Allocate teams top-down; excess become Level 2 Waitlisted. Tie-break: (1) sensitive_sites, (2) priority_weight, (3) historical exceed_75_pct, (4) alphabetical station_id.
+6. Out of Scope: Indoor HVAC/filtration, chemical/hazmat spills, regulatory factory fines, medical diagnosis, and multi-month budgeting -> refuse and redirect to Municipal Emergency Management Bureau / Industrial Safety Division.
+`.trim();
+
+    let sessionQuestions = 0;
+    let sessionInTokens = 0;
+    let sessionOutTokens = 0;
+
+    function showError(msg) {
+      const box = document.getElementById("errorBox");
+      box.style.display = "block";
+      box.textContent = msg;
+    }
+
+    function clearError() {
+      const box = document.getElementById("errorBox");
+      box.style.display = "none";
+      box.textContent = "";
+    }
+
+    // Proper CSV parser supporting quoted fields containing commas
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], cell = "", inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (ch === '"' && inQuotes && next === '"') { cell += '"'; i++; }
+        else if (ch === '"') { inQuotes = !inQuotes; }
+        else if (ch === ',' && !inQuotes) { row.push(cell); cell = ""; }
+        else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+          if (ch === '\r' && next === '\n') i++;
+          row.push(cell);
+          if (row.some(c => c.trim() !== "")) rows.push(row);
+          row = []; cell = "";
+        } else { cell += ch; }
+      }
+      if (cell !== "" || row.length > 0) {
+        row.push(cell);
+        if (row.some(c => c.trim() !== "")) rows.push(row);
+      }
+      const headers = rows[0].map(h => h.trim().toLowerCase());
+      return rows.slice(1).map(r => {
+        const obj = {};
+        headers.forEach((h, idx) => { obj[h] = (r[idx] ?? "").trim(); });
+        return obj;
+      });
+    }
+
+    async function computeLiveState() {
+      clearError();
+
+      if (SHEET_CSV_URL.includes("PASTE_YOUR")) {
+        throw new Error("Please open index.html and paste your Google Sheet CSV URL and Cloudflare Worker URL first.");
+      }
+
+      const fetchTimeISO = new Date().toISOString();
+
+      // 1. Load stored big-data summary
+      const sumRes = await fetch(`./summary.json?_cb=${Date.now()}`, { cache: "no-store" });
+      if (!sumRes.ok) throw new Error("Could not load summary.json. Make sure summary.json is in the same GitHub folder as index.html.");
+      const summary = await sumRes.json();
+
+      // 2. Load live Google Sheet CSV
+      const sheetUrl = new URL(SHEET_CSV_URL);
+      sheetUrl.searchParams.set("_cb", Date.now());
+      const sheetRes = await fetch(sheetUrl.toString(), { cache: "no-store" });
+      if (!sheetRes.ok) throw new Error("Could not load Google Sheet CSV. Check that File -> Share -> Publish to web (CSV) is enabled.");
+      const sheetRows = parseCSV(await sheetRes.text());
+      if (!sheetRows.length) throw new Error("Google Sheet returned 0 rows.");
+
+      // 3. Fetch live Open-Meteo Air Quality + Weather for all Sheet coordinates
+      const lats = sheetRows.map(r => r.lat).join(",");
+      const lons = sheetRows.map(r => r.lon).join(",");
+
+      const aqUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lats}&longitude=${lons}&current=pm2_5,pm10,european_aqi&timezone=Asia%2FShanghai`;
+      const wxUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=wind_speed_10m,temperature_2m&wind_speed_unit=ms&timezone=Asia%2FShanghai`;
+
+      const [aqRes, wxRes] = await Promise.all([
+        fetch(aqUrl, { cache: "no-store" }),
+        fetch(wxUrl, { cache: "no-store" })
+      ]);
+      if (!aqRes.ok || !wxRes.ok) throw new Error("Live Open-Meteo API request failed. Please try again.");
+
+      const aqRaw = await aqRes.json();
+      const wxRaw = await wxRes.json();
+      const aqList = Array.isArray(aqRaw) ? aqRaw : [aqRaw];
+      const wxList = Array.isArray(wxRaw) ? wxRaw : [wxRaw];
+
+      // 4. Rule 4: Check fleet rehearsal override
+      let fleetCapacity = 4;
+      let isFleetRehearsal = false;
+      for (const r of sheetRows) {
+        if (r.override_teams_available !== "" && !isNaN(Number(r.override_teams_available))) {
+          fleetCapacity = Math.max(0, Math.floor(Number(r.override_teams_available)));
+          isFleetRehearsal = true;
+          break;
+        }
+      }
+
+      const priorityKeywords = ["school", "sports", "hospital", "clinic", "roadworks", "event"];
+
+      // 5. Evaluate each row per Policy Rules 2, 3, 4
+      const records = sheetRows.map((row, idx) => {
+        const hist = summary.stations[row.station_id] || {};
+        const liveAq = aqList[idx]?.current || {};
+        const liveWx = wxList[idx]?.current || {};
+
+        const livePm25 = Number(liveAq.pm2_5 ?? 0);
+        const liveWind = Number(liveWx.wind_speed_10m ?? 0);
+        const hasLiveOverride = row.override_live_pm25 !== "" && !isNaN(Number(row.override_live_pm25));
+        const effectivePm25 = hasLiveOverride ? Number(row.override_live_pm25) : livePm25;
+
+        const priorityWeight = Number(row.priority_weight || 1);
+        const sensitiveSites = Number(row.sensitive_sites || 0);
+        const teamsRequired = Math.max(1, Number(row.teams_required || 1));
+        const histExceed75 = Number(hist.exceed_75_pct || 0);
+
+        const noteLower = (row.notes || "").toLowerCase();
+        const noteMatched = priorityKeywords.some(k => noteLower.includes(k));
+        const noteBonus = noteMatched ? 15 : 0;
+
+        let eligibleLevel2 = false;
+        let baseLevel = "Normal Operations";
+        let ruleReason = "";
+
+        if (effectivePm25 >= 75) {
+          eligibleLevel2 = true;
+          ruleReason = `Effective PM2.5 (${effectivePm25.toFixed(1)}) >= 75 µg/m³ threshold`;
+        } else if (effectivePm25 >= 55 && liveWind < 1.5) {
+          eligibleLevel2 = true;
+          ruleReason = `Calm-wind inversion: PM2.5 ${effectivePm25.toFixed(1)} (55–74.9) & wind ${liveWind.toFixed(1)} m/s (<1.5)`;
+        } else if (effectivePm25 >= 35) {
+          baseLevel = "Level 1 — Public Advisory";
+          ruleReason = `Elevated PM2.5 (${effectivePm25.toFixed(1)}) with wind ${liveWind.toFixed(1)} m/s (>=1.5 m/s dispersion)`;
+        } else {
+          baseLevel = "Normal Operations";
+          ruleReason = `Effective PM2.5 (${effectivePm25.toFixed(1)}) < 35 µg/m³`;
+        }
+
+        const compositeScore = Number((effectivePm25 * priorityWeight + histExceed75 + noteBonus).toFixed(2));
+
+        return {
+          station_id: row.station_id,
+          district: row.district,
+          sensitive_sites: sensitiveSites,
+          priority_weight: priorityWeight,
+          teams_required: teamsRequired,
+          notes: row.notes || "",
+          note_bonus: noteBonus,
+          live_pm25: livePm25,
+          live_wind_ms: liveWind,
+          live_aq_time: liveAq.time || "N/A",
+          live_wx_time: liveWx.time || "N/A",
+          effective_pm25: effectivePm25,
+          is_pm25_rehearsal: hasLiveOverride,
+          pm25_source: hasLiveOverride ? "Google Sheet override_live_pm25 [REHEARSAL]" : "Open-Meteo Air Quality (live)",
+          hist_mean_pm25: hist.mean_pm25 ?? null,
+          hist_p90_pm25: hist.p90_pm25 ?? null,
+          hist_exceed_75_pct: histExceed75,
+          hist_calm_mean: hist.calm_wind_mean_pm25 ?? null,
+          composite_score: compositeScore,
+          eligible_level2: eligibleLevel2,
+          final_level: baseLevel,
+          teams_allocated: 0,
+          rule_reason: ruleReason
+        };
+      });
+
+      // 6. Rule 5: Rank Level 2 eligible stations & allocate scarce teams with tie-breaks
+      const level2Queue = records
+        .filter(r => r.eligible_level2)
+        .sort((a, b) => {
+          if (b.composite_score !== a.composite_score) return b.composite_score - a.composite_score;
+          if (b.sensitive_sites !== a.sensitive_sites) return b.sensitive_sites - a.sensitive_sites;
+          if (b.priority_weight !== a.priority_weight) return b.priority_weight - a.priority_weight;
+          if (b.hist_exceed_75_pct !== a.hist_exceed_75_pct) return b.hist_exceed_75_pct - a.hist_exceed_75_pct;
+          return a.station_id.localeCompare(b.station_id);
+        });
+
+      let teamsRemaining = fleetCapacity;
+      for (const r of level2Queue) {
+        if (teamsRemaining >= r.teams_required) {
+          r.final_level = "Level 2 — Dispatch Team";
+          r.teams_allocated = r.teams_required;
+          teamsRemaining -= r.teams_required;
+        } else {
+          r.final_level = "Level 2 — Waitlisted (No Team)";
+          r.teams_allocated = 0;
+        }
+      }
+
+      // Sort display table by composite score descending
+      records.sort((a, b) => b.composite_score - a.composite_score);
+
+      return {
+        fetchTimeISO,
+        fleetCapacity,
+        teamsUsed: fleetCapacity - teamsRemaining,
+        teamsRemaining,
+        isFleetRehearsal,
+        summary,
+        records
+      };
+    }
+
+    function renderState(state) {
+      document.getElementById("statFleet").innerHTML =
+        `${state.teamsUsed} / ${state.fleetCapacity} teams` +
+        (state.isFleetRehearsal ? `<span class="badge b-reh">REHEARSAL FLEET</span>` : "");
+      document.getElementById("statFleetSub").textContent =
+        state.isFleetRehearsal ? "Overridden via override_teams_available" : "Default morning shift capacity (Rule 5)";
+
+      const dispatched = state.records.filter(r => r.final_level === "Level 2 — Dispatch Team").length;
+      const waitlisted = state.records.filter(r => r.final_level.startsWith("Level 2 — Waitlisted")).length;
+      document.getElementById("statL2").textContent = `${dispatched + waitlisted} stations`;
+      document.getElementById("statL2Sub").textContent = `${dispatched} dispatched, ${waitlisted} waitlisted`;
+
+      const sampleTime = state.records[0]?.live_aq_time || "N/A";
+      document.getElementById("statTime").textContent = sampleTime.replace("T", " ");
+      document.getElementById("statTimeSub").textContent = `Fetched ${new Date(state.fetchTimeISO).toLocaleTimeString()}`;
+
+      const tbody = document.getElementById("tableBody");
+      tbody.innerHTML = "";
+
+      for (const r of state.records) {
+        let badgeClass = "b-norm";
+        if (r.final_level === "Level 2 — Dispatch Team") badgeClass = "b-l2";
+        else if (r.final_level.startsWith("Level 2 — Waitlisted")) badgeClass = "b-wait";
+        else if (r.final_level.startsWith("Level 1")) badgeClass = "b-l1";
+
+        const rehBadge = r.is_pm25_rehearsal ? `<span class="badge b-reh">REHEARSAL</span>` : "";
+        const noteText = r.notes
+          ? `<br><small><strong>Note:</strong> ${escapeHtml(r.notes)}${r.note_bonus ? " (+15)" : ""}</small>`
+          : "";
+        const teamText = r.teams_allocated > 0 ? `<br><small><strong>Allocated:</strong> ${r.teams_allocated} team</small>` : "";
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(r.station_id)}</strong><br><small>${escapeHtml(r.district)} (Sites: ${r.sensitive_sites}, Wt: ${r.priority_weight})</small></td>
+          <td><strong>${r.effective_pm25.toFixed(1)}</strong> µg/m³ ${rehBadge}<br><small>${escapeHtml(r.pm25_source)}</small></td>
+          <td>${r.live_wind_ms.toFixed(1)} m/s<br><small>Open-Meteo @ ${escapeHtml(r.live_wx_time.slice(11,16))}</small></td>
+          <td>${r.hist_exceed_75_pct}% &gt;75<br><small>p90: ${r.hist_p90_pm25} | Calm: ${r.hist_calm_mean}</small></td>
+          <td><strong>${r.composite_score}</strong>${noteText}</td>
+          <td><span class="badge ${badgeClass}">${escapeHtml(r.final_level)}</span>${teamText}</td>
+          <td>${escapeHtml(r.rule_reason)}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      document.getElementById("provenanceLine").textContent =
+        `Sources read live at ${state.fetchTimeISO}: Google Sheet CSV (operational weights/notes/rehearsal columns), Open-Meteo Air Quality & Weather APIs (station time: ${sampleTime} CST), and stored summary.json (${state.summary.metadata.clean_rows.toLocaleString()} clean UCI records, 2013–2017).`;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m]));
+    }
+
+    function setQuestion(q) {
+      document.getElementById("questionInput").value = q;
+      handleAsk();
+    }
+
+    async function refreshAllData() {
+      try {
+        const state = await computeLiveState();
+        renderState(state);
+        return state;
+      } catch (err) {
+        showError(err.message);
+        return null;
+      }
+    }
+
+    async function handleAsk() {
+      const btn = document.getElementById("askBtn");
+      const outBox = document.getElementById("aiAnswer");
+      const question = document.getElementById("questionInput").value.trim();
+      if (!question) return;
+
+      btn.disabled = true;
+      btn.textContent = "Fetching live sources & asking AI...";
+
+      try {
+        const state = await computeLiveState();
+        if (!state) return;
+        renderState(state);
+
+        if (WORKER_URL.includes("PASTE_YOUR")) {
+          throw new Error("Please paste your Cloudflare Worker URL in index.html first.");
+        }
+
+        const systemPrompt = `
+You are the decision-support assistant for the Head of Environmental Compliance & Field Operations.
+Rules you MUST obey:
+1. All policy calculations, scores, tie-breaks, and team allocations have ALREADY been computed in code and provided below. Never alter or invent numbers.
+2. Every number you state MUST cite its exact source and timestamp/period (e.g., "Open-Meteo live at 2026-...", "Google Sheet", or "UCI Historical Summary 2013–2017").
+3. Mention any [REHEARSAL] overrides or operational notes clearly.
+4. If the question is out of scope under Rule 6 (indoor HVAC, chemical spills, factory fines, medical advice, multi-month budgeting) or cannot be answered from the provided JSON, honestly refuse and redirect per Rule 6.
+5. Keep answers concise, structured, and executive-ready. End with a reminder that a human makes the final decision.
+`.trim();
+
+        const userPrompt = `
+USER QUESTION:
+${question}
+
+DECISION POLICY:
+${DECISION_POLICY_TEXT}
+
+SHIFT CAPACITY & METADATA:
+- Fetch timestamp (UTC): ${state.fetchTimeISO}
+- Fleet capacity: ${state.fleetCapacity} teams (${state.teamsUsed} used, ${state.teamsRemaining} remaining)${state.isFleetRehearsal ? " [REHEARSAL FLEET OVERRIDE ACTIVE]" : ""}
+
+HISTORICAL NETWORK INSIGHTS (UCI 2013-2017, ${state.summary.metadata.clean_rows} valid rows):
+${JSON.stringify(state.summary.network_insights, null, 2)}
+
+COMPUTED STATION TABLE (sorted by composite_score):
+${JSON.stringify(state.records, null, 2)}
+`.trim();
+
+        const aiRes = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ systemPrompt, userPrompt })
+        });
+
+        const data = await aiRes.json();
+        if (!aiRes.ok || data.error) {
+          throw new Error(data.error || "Worker returned an error.");
+        }
+
+        sessionQuestions += 1;
+        sessionInTokens += Number(data.usage?.inputTokens || 0);
+        sessionOutTokens += Number(data.usage?.outputTokens || 0);
+
+        document.getElementById("statUsage").textContent = `${sessionQuestions} question${sessionQuestions === 1 ? "" : "s"}`;
+        document.getElementById("statUsageSub").textContent = `${sessionInTokens.toLocaleString()} input / ${sessionOutTokens.toLocaleString()} output tokens (${data.model || "AI"})`;
+
+        outBox.style.display = "block";
+        outBox.textContent = data.answer;
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Ask & Refresh Live Data";
+      }
+    }
+
+    // Load table immediately when page opens
+    window.addEventListener("DOMContentLoaded", refreshAllData);
+  </script>
 </body>
 </html>
