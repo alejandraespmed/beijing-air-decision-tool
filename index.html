@@ -53,7 +53,7 @@
       position: relative;
       z-index: 2;
     }
-    .header-inner { max-width: 1220px; margin: 0 auto; padding: 0 1rem; }
+    .header-inner { max-width: 1260px; margin: 0 auto; padding: 0 1rem; }
     .header-top {
       display: flex;
       align-items: flex-end;
@@ -130,7 +130,7 @@
 
     /* ---------- Layout ---------- */
     .container {
-      max-width: 1220px;
+      max-width: 1260px;
       margin: 4.2rem auto 1.25rem;
       padding: 0 1rem 2rem;
     }
@@ -158,51 +158,6 @@
       color: var(--ink);
     }
     .panel .panel-sub { margin: 0 0 0.85rem; color: var(--muted); font-size: 0.88rem; }
-
-    /* ---------- Map ---------- */
-    .workspace {
-      display: grid;
-      grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
-      gap: 1rem;
-      align-items: start;
-      margin-bottom: 1rem;
-    }
-    .workspace .panel { margin-bottom: 0; }
-    .map-col { position: sticky; top: 1rem; }
-    #map {
-      height: min(72vh, 640px);
-      min-height: 380px;
-      border-radius: 4px;
-      border: 1px solid var(--line);
-      z-index: 0;
-    }
-    #map .leaflet-tile-pane {
-      filter: saturate(0.45) contrast(0.95) brightness(1.04);
-    }
-    @media (max-width: 1100px) {
-      .workspace { grid-template-columns: 1fr; }
-      .map-col { position: static; order: -1; }
-    }
-    .map-legend {
-      background: rgba(255,255,255,0.95);
-      padding: 0.55rem 0.75rem;
-      border-radius: 4px;
-      border: 1px solid var(--line);
-      font-size: 0.78rem;
-      line-height: 1.7;
-      color: var(--ink);
-    }
-    .map-legend .dot {
-      display: inline-block;
-      width: 11px; height: 11px;
-      border-radius: 50%;
-      margin-right: 0.45rem;
-      vertical-align: -1px;
-      border: 1px solid rgba(0,0,0,0.25);
-    }
-    .map-legend .note { color: var(--muted); font-size: 0.72rem; margin-top: 0.25rem; line-height: 1.3; }
-    .leaflet-popup-content { font-family: var(--sans); font-size: 0.85rem; line-height: 1.45; margin: 0.7rem 0.85rem; }
-    .leaflet-popup-content strong.pop-title { font-size: 0.98rem; }
 
     /* ---------- Assistant ---------- */
     .qa-box { display: flex; gap: 0.6rem; flex-wrap: wrap; }
@@ -237,23 +192,218 @@
     }
     button.secondary:hover { background: #d3dce4; }
     .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.7rem; }
-    .ai-output {
+
+    .ai-output-wrap {
       margin-top: 1rem;
       background: #f5f8fa;
       border-left: 4px solid var(--accent);
-      padding: 1rem 1.15rem;
       border-radius: 0 6px 6px 0;
-      white-space: pre-wrap;
-      font-size: 0.95rem;
-      max-width: 90ch;
+      padding: 0.85rem 1.15rem 1rem;
+    }
+    .ai-output-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid #dce5ec;
+    }
+    .ai-output-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+    .ai-output-actions { display: flex; gap: 0.4rem; }
+    .ai-output {
+      font-size: 0.94rem;
+      max-width: 92ch;
+      line-height: 1.55;
+    }
+    .ai-output h3, .ai-output h4 { margin: 0.75rem 0 0.3rem; color: var(--ink); font-size: 1rem; }
+    .ai-output p { margin: 0.45rem 0; }
+    .ai-output ul { margin: 0.35rem 0 0.6rem; padding-left: 1.25rem; }
+    .ai-output li { margin-bottom: 0.25rem; }
+
+    /* ---------- Workspace: Table + Map/Detail ---------- */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(340px, 1fr);
+      gap: 1rem;
+      align-items: start;
+      margin-bottom: 1rem;
+    }
+    .workspace .panel { margin-bottom: 0; }
+    .side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      position: sticky;
+      top: 1rem;
+    }
+    #map {
+      height: 360px;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+      z-index: 0;
+    }
+    #map .leaflet-tile-pane {
+      filter: saturate(0.45) contrast(0.95) brightness(1.04);
+    }
+    @media (max-width: 1100px) {
+      .workspace { grid-template-columns: 1fr; }
+      .side-col { position: static; order: -1; }
+    }
+    .map-legend {
+      background: rgba(255,255,255,0.95);
+      padding: 0.5rem 0.7rem;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+      font-size: 0.76rem;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+    .map-legend .dot {
+      display: inline-block;
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      margin-right: 0.4rem;
+      vertical-align: -1px;
+      border: 1px solid rgba(0,0,0,0.25);
+    }
+    .map-legend .note { color: var(--muted); font-size: 0.7rem; margin-top: 0.2rem; line-height: 1.3; }
+    .leaflet-popup-content { font-family: var(--sans); font-size: 0.85rem; line-height: 1.45; margin: 0.7rem 0.85rem; }
+    .leaflet-popup-content strong.pop-title { font-size: 0.98rem; }
+
+    /* ---------- Fleet Slot Strip ---------- */
+    .fleet-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.65rem 0.8rem;
+      background: #f5f8fa;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      margin-bottom: 0.85rem;
+      font-size: 0.8rem;
+    }
+    .fleet-strip-label { font-weight: 600; color: var(--ink-soft); margin-right: 0.25rem; }
+    .team-slot {
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.76rem;
+      border: 1px solid transparent;
+    }
+    .team-slot.assigned {
+      background: var(--red-bg);
+      color: var(--red-txt);
+      border-color: #eab3ae;
+      cursor: pointer;
+    }
+    .team-slot.assigned:hover { filter: brightness(0.96); }
+    .team-slot.standby {
+      background: #fff;
+      color: var(--muted);
+      border: 1px dashed #b9c6d0;
+    }
+
+    /* ---------- Filter Bar ---------- */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.75rem;
+    }
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .pill-btn {
+      background: #eef2f5;
+      color: var(--ink-soft);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0.3rem 0.72rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill-btn:hover { background: #e1e8ed; }
+    .pill-btn.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .search-box {
+      padding: 0.35rem 0.65rem;
+      border: 1px solid #b9c6d0;
+      border-radius: 6px;
+      font: inherit;
+      font-size: 0.82rem;
+      min-width: 185px;
+    }
+
+    /* ---------- Selected Station Breakdown Card ---------- */
+    .detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
+    }
+    .detail-title { font-size: 1.05rem; font-weight: 700; color: var(--ink); }
+    .detail-sub { font-size: 0.8rem; color: var(--muted); }
+    .formula-box {
+      background: #f5f8fa;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.8rem;
+      margin-bottom: 0.75rem;
+      color: var(--ink-soft);
+    }
+    .formula-box code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 112px 1fr 56px;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.38rem;
+      font-size: 0.78rem;
+    }
+    .bar-track {
+      height: 10px;
+      background: #e9eef2;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .bar-val { text-align: right; font-weight: 600; color: var(--ink); }
+    .detail-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 0.55rem 0 0.7rem;
+      line-height: 1.45;
     }
 
     /* ---------- Table ---------- */
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
     th, td {
       text-align: left;
-      padding: 0.6rem 0.65rem;
+      padding: 0.55rem 0.6rem;
       border-bottom: 1px solid var(--line);
       vertical-align: top;
     }
@@ -265,7 +415,7 @@
       display: inline-block;
       padding: 0.18rem 0.55rem;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 600;
       white-space: nowrap;
     }
@@ -274,6 +424,55 @@
     .b-l1 { background: var(--amber-bg); color: var(--amber-txt); }
     .b-norm { background: var(--green-bg); color: var(--green-txt); }
     .b-reh { background: var(--purple-bg); color: var(--purple-txt); margin-left: 0.25rem; }
+
+    /* ---------- Collapsible Policy & Big-Data Drawer ---------- */
+    details.policy-drawer {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 0.85rem 1.2rem;
+      margin-bottom: 1rem;
+    }
+    details.policy-drawer summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.98rem;
+      color: var(--ink);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    details.policy-drawer summary::-webkit-details-marker { display: none; }
+    details.policy-drawer summary::after {
+      content: "Expand ▾";
+      font-size: 0.8rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    details.policy-drawer[open] summary::after { content: "Hide ▴"; }
+    .drawer-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 1rem;
+      margin-top: 0.9rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--line);
+    }
+    @media (max-width: 860px) {
+      .drawer-grid { grid-template-columns: 1fr; }
+    }
+    .drawer-card {
+      background: #f8fafb;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 0.85rem 1rem;
+      font-size: 0.84rem;
+    }
+    .drawer-card h3 { margin: 0 0 0.5rem; font-size: 0.95rem; color: var(--ink); }
+    .drawer-card ol, .drawer-card ul { margin: 0; padding-left: 1.2rem; }
+    .drawer-card li { margin-bottom: 0.38rem; }
+
     .error-box {
       background: #fdeceb;
       border: 1px solid #f2b8b4;
@@ -294,7 +493,7 @@
 
     @media (max-width: 760px) {
       .art-wrap { display: none; }
-      #map { height: 340px; min-height: 0; }
+      #map { height: 300px; }
     }
   </style>
 </head>
@@ -438,7 +637,7 @@
 
     <section class="panel">
       <h2>Ask the decision assistant</h2>
-      <p class="panel-sub">Questions use the live data and the policy rules below. Every answer refreshes the sources first.</p>
+      <p class="panel-sub">Questions use the live data and policy rules below. Every answer refreshes the Google Sheet and Open-Meteo feeds first.</p>
       <div class="qa-box">
         <input id="questionInput" type="text" value="What should we do today?" placeholder="Ask about today's dispatch, a station, historical trends, or what-ifs..." aria-label="Your question" />
         <button id="askBtn" onclick="handleAsk()">Ask &amp; Refresh Live Data</button>
@@ -451,13 +650,42 @@
         <button class="secondary" onclick="setQuestion('How do winter heating months compare to summer in our historical dataset?')">4. Big Data: Winter vs Summer</button>
         <button class="secondary" onclick="setQuestion('Should we issue a legal fine to a specific chemical factory in Chaoyang District today?')">5. Out-of-Scope Test</button>
       </div>
-      <div id="aiAnswer" class="ai-output" style="display:none;"></div>
+
+      <div id="aiAnswerWrap" class="ai-output-wrap" style="display:none;">
+        <div class="ai-output-bar">
+          <span class="ai-output-title">Shift Decision Briefing</span>
+          <div class="ai-output-actions">
+            <button type="button" class="secondary" id="copyBtn" onclick="copyBriefing()">Copy Briefing</button>
+            <button type="button" class="secondary" onclick="clearBriefing()">Clear</button>
+          </div>
+        </div>
+        <div id="aiAnswer" class="ai-output"></div>
+      </div>
     </section>
 
     <div class="workspace">
       <section class="panel">
         <h2>Computed decision table</h2>
-        <p class="panel-sub">Policy rules applied deterministically in code. Select a row to find the station on the map.</p>
+        <p class="panel-sub">Policy rules applied deterministically in code. Click any row to inspect its score breakdown and locate it on the map.</p>
+
+        <!-- Upgrade 4: Visual Fleet Slot Strip -->
+        <div class="fleet-strip" id="fleetStrip">
+          <span class="fleet-strip-label">Team allocation:</span>
+          <span class="team-slot standby">Loading...</span>
+        </div>
+
+        <!-- Upgrade 1: Filter Pills + Search -->
+        <div class="filter-bar">
+          <div class="filter-pills" id="filterPills">
+            <button type="button" class="pill-btn active" onclick="setFilter('all')">All (12)</button>
+            <button type="button" class="pill-btn" onclick="setFilter('dispatch')">Dispatched</button>
+            <button type="button" class="pill-btn" onclick="setFilter('waitlist')">Waitlisted</button>
+            <button type="button" class="pill-btn" onclick="setFilter('level1')">Level 1</button>
+            <button type="button" class="pill-btn" onclick="setFilter('normal')">Normal</button>
+          </div>
+          <input id="stationSearch" class="search-box" type="search" placeholder="Search station or district..." oninput="setSearch(this.value)" aria-label="Search station or district" />
+        </div>
+
         <div class="table-wrap">
           <table>
             <thead>
@@ -477,12 +705,46 @@
         <div class="provenance" id="provenanceLine"></div>
       </section>
 
-      <section class="panel map-col">
-        <h2>Station map</h2>
-        <p class="panel-sub">Colour shows today's decision level; circle size grows with PM2.5. Select a station for details.</p>
-        <div id="map" role="application" aria-label="Interactive map of Beijing monitoring stations"></div>
-      </section>
+      <div class="side-col">
+        <section class="panel">
+          <h2>Station map</h2>
+          <p class="panel-sub">Colour shows today's decision level; circle size grows with PM2.5. Select a dot for details.</p>
+          <div id="map" role="application" aria-label="Interactive map of Beijing monitoring stations"></div>
+        </section>
+
+        <!-- Upgrade 2: Selected Station Breakdown Card -->
+        <section class="panel" id="stationDetailPanel">
+          <h2>Selected station working</h2>
+          <div id="stationDetailBody">
+            <p class="panel-sub" style="margin-bottom:0;">Select any station row or map pin to see its live score math and historical benchmark.</p>
+          </div>
+        </section>
+      </div>
     </div>
+
+    <!-- Upgrade 5: Collapsible Policy & Big-Data Reference Drawer -->
+    <details class="policy-drawer">
+      <summary>Decision Policy (Rules 1–6) &amp; 412k-Row Historical Insights Reference</summary>
+      <div class="drawer-grid">
+        <div class="drawer-card">
+          <h3>Decision Policy (Numbered Rules)</h3>
+          <ol>
+            <li><strong>Owner &amp; timing:</strong> Head of Environmental Compliance &amp; Field Operations approves dispatch by 07:30 CST. A person makes the final decision.</li>
+            <li><strong>Thresholds:</strong> <code>75 µg/m³</code> primary action threshold; <code>150 µg/m³</code> severe; <code>&lt;1.5 m/s</code> calm-wind inversion trap; <code>&gt;=3.0 m/s</code> dispersion wind.</li>
+            <li><strong>Live rule:</strong> Effective PM2.5 <code>&gt;=75</code> (or <code>55–74.9</code> with wind <code>&lt;1.5 m/s</code>) = Level 2 eligible; <code>35–74.9</code> with dispersion = Level 1 Advisory; <code>&lt;35</code> = Normal.</li>
+            <li><strong>Rehearsal &amp; notes:</strong> <code>override_live_pm25</code> overrides live PM2.5 per row; <code>override_teams_available</code> overrides the 4-team cap; keywords (<em>school, sports, hospital, clinic, roadworks, event</em>) add +15 bonus.</li>
+            <li><strong>Scarce teams &amp; tie-break:</strong> Rank Level 2 by <code>Composite Score = (PM2.5 × weight) + hist &gt;75% + note bonus</code>. Tie-break: sensitive sites &rarr; weight &rarr; hist &gt;75% &rarr; alphabetical.</li>
+            <li><strong>Out of scope:</strong> Indoor HVAC, hazmat spills, factory fines, medical advice, and multi-month budgeting escalate to Municipal Emergency Management.</li>
+          </ol>
+        </div>
+        <div class="drawer-card">
+          <h3>Historical Network Insights (2013–2017)</h3>
+          <ul id="drawerInsightsList">
+            <li>Loading big-data insights from <code>summary.json</code>...</li>
+          </ul>
+        </div>
+      </div>
+    </details>
 
     <footer>
       Weather &amp; Air Quality data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0) |
@@ -513,6 +775,12 @@
     let sessionInTokens = 0;
     let sessionOutTokens = 0;
 
+    let lastState = null;
+    let activeFilter = "all";
+    let searchQuery = "";
+    let selectedStationId = null;
+    let lastRawAiAnswer = "";
+
     // ---------------- Map state ----------------
     let map = null;
     let markerLayer = null;
@@ -526,11 +794,15 @@
       normal: "#3c8d5a"
     };
 
+    function levelKey(level) {
+      if (level === "Level 2 — Dispatch Team") return "dispatch";
+      if (level.startsWith("Level 2 — Waitlisted")) return "waitlist";
+      if (level.startsWith("Level 1")) return "level1";
+      return "normal";
+    }
+
     function levelColor(level) {
-      if (level === "Level 2 — Dispatch Team") return LEVEL_COLORS.dispatch;
-      if (level.startsWith("Level 2 — Waitlisted")) return LEVEL_COLORS.waitlist;
-      if (level.startsWith("Level 1")) return LEVEL_COLORS.level1;
-      return LEVEL_COLORS.normal;
+      return LEVEL_COLORS[levelKey(level)];
     }
 
     function initMap() {
@@ -544,7 +816,6 @@
 
       markerLayer = L.layerGroup().addTo(map);
 
-      // Wheel zoom only after the map has been clicked, so page scrolling is not hijacked
       map.on("focus", () => map.scrollWheelZoom.enable());
       map.on("blur", () => map.scrollWheelZoom.disable());
 
@@ -570,8 +841,7 @@
         <strong>${escapeHtml(r.final_level)}</strong>${r.teams_allocated ? ` (${r.teams_allocated} team)` : ""}<br>
         PM2.5: <strong>${r.effective_pm25.toFixed(1)}</strong> µg/m³${reh}<br>
         Wind: ${r.live_wind_ms.toFixed(1)} m/s<br>
-        Score: ${r.composite_score}<br>
-        Sensitive sites: ${r.sensitive_sites}`;
+        Score: ${r.composite_score}`;
     }
 
     function renderMap(records) {
@@ -589,14 +859,14 @@
 
         const marker = L.circleMarker([r.lat, r.lon], {
           radius,
-          color: "#14212c",
-          weight: 1.5,
+          color: r.is_pm25_rehearsal ? "#5b2a96" : "#14212c",
+          weight: r.is_pm25_rehearsal ? 3 : 1.5,
           fillColor: color,
           fillOpacity: 0.85
         });
         marker.bindTooltip(`${r.station_id}: ${r.effective_pm25.toFixed(0)} µg/m³`, { direction: "top" });
         marker.bindPopup(popupHtml(r));
-        marker.on("click", () => highlightRow(r.station_id, false));
+        marker.on("click", () => selectStation(r.station_id, false));
         marker.addTo(markerLayer);
 
         markersById[r.station_id] = marker;
@@ -610,25 +880,179 @@
       setTimeout(() => map.invalidateSize(), 100);
     }
 
-    function highlightRow(stationId, scrollIntoView) {
+    function highlightRow(stationId) {
       document.querySelectorAll("#tableBody tr.active").forEach(tr => tr.classList.remove("active"));
+      if (!stationId) return;
       const tr = document.querySelector(`#tableBody tr[data-station="${CSS.escape(stationId)}"]`);
-      if (tr) {
-        tr.classList.add("active");
-        if (scrollIntoView) tr.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      if (tr) tr.classList.add("active");
+    }
+
+    function selectStation(stationId, panMap) {
+      if (!lastState) return;
+      const r = lastState.records.find(item => item.station_id === stationId);
+      if (!r) return;
+
+      selectedStationId = stationId;
+      highlightRow(stationId);
+      renderStationDetail(r);
+
+      const marker = markersById[stationId];
+      if (panMap && marker && map) {
+        map.flyTo(marker.getLatLng(), Math.max(map.getZoom(), 11), { duration: 0.7 });
+        marker.openPopup();
       }
     }
 
-    function focusStation(stationId) {
-      const marker = markersById[stationId];
-      highlightRow(stationId, false);
-      if (!marker || !map) return;
-      document.getElementById("map").scrollIntoView({ behavior: "smooth", block: "center" });
-      map.flyTo(marker.getLatLng(), Math.max(map.getZoom(), 12), { duration: 0.8 });
-      marker.openPopup();
+    function renderStationDetail(r) {
+      const box = document.getElementById("stationDetailBody");
+      if (!r) {
+        box.innerHTML = `<p class="panel-sub" style="margin-bottom:0;">Select any station row or map pin to see its live score math and historical benchmark.</p>`;
+        return;
+      }
+
+      let badgeClass = "b-norm";
+      if (r.final_level === "Level 2 — Dispatch Team") badgeClass = "b-l2";
+      else if (r.final_level.startsWith("Level 2 — Waitlisted")) badgeClass = "b-wait";
+      else if (r.final_level.startsWith("Level 1")) badgeClass = "b-l1";
+
+      const scaleMax = Math.max(180, r.effective_pm25, r.hist_p90_pm25 || 0, r.hist_calm_mean || 0) * 1.05;
+      const pct = val => Math.min(100, Math.max(2, ((Number(val) || 0) / scaleMax) * 100)).toFixed(1);
+      const liveColor = levelColor(r.final_level);
+
+      const noteLine = r.notes ? ` · Note: "${escapeHtml(r.notes)}" (+${r.note_bonus})` : "";
+
+      box.innerHTML = `
+        <div class="detail-header">
+          <div>
+            <div class="detail-title">${escapeHtml(r.station_id)} <span style="font-weight:400; color:var(--muted);">(${escapeHtml(r.district)})</span></div>
+            <div class="detail-sub">${escapeHtml(r.rule_reason)}</div>
+          </div>
+          <span class="badge ${badgeClass}">${escapeHtml(r.final_level)}</span>
+        </div>
+
+        <div class="formula-box">
+          <strong>Composite Score Working:</strong><br>
+          <code>(${r.effective_pm25.toFixed(1)} × ${r.priority_weight}) + ${r.hist_exceed_75_pct.toFixed(2)} + ${r.note_bonus} = ${r.composite_score}</code>
+        </div>
+
+        <div class="bar-row">
+          <span><strong>Today (${r.is_pm25_rehearsal ? "Rehearsal" : "Live"})</strong></span>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct(r.effective_pm25)}%; background:${liveColor};"></div></div>
+          <span class="bar-val">${r.effective_pm25.toFixed(1)}</span>
+        </div>
+        <div class="bar-row">
+          <span>Hist. Mean (13–17)</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct(r.hist_mean_pm25)}%; background:#5f7080;"></div></div>
+          <span class="bar-val">${r.hist_mean_pm25 ?? "--"}</span>
+        </div>
+        <div class="bar-row">
+          <span>Hist. Calm (&lt;1.5m/s)</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct(r.hist_calm_mean)}%; background:#8a5a44;"></div></div>
+          <span class="bar-val">${r.hist_calm_mean ?? "--"}</span>
+        </div>
+        <div class="bar-row">
+          <span>Hist. 90th Pct (p90)</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct(r.hist_p90_pm25)}%; background:#2b3d4c;"></div></div>
+          <span class="bar-val">${r.hist_p90_pm25 ?? "--"}</span>
+        </div>
+
+        <div class="detail-meta">
+          <strong>Tie-break stats:</strong> Sensitive sites: ${r.sensitive_sites} · Weight: ${r.priority_weight} · Hist &gt;75%: ${r.hist_exceed_75_pct}%${noteLine}
+        </div>
+
+        <button type="button" class="secondary" onclick="askAboutStation('${escapeHtml(r.station_id)}')">Ask AI why ${escapeHtml(r.station_id)} is at this level</button>
+      `;
     }
 
-    // ---------------- Errors ----------------
+    function askAboutStation(stationId) {
+      setQuestion(`Why is ${stationId} at its current level?`);
+    }
+
+    // ---------------- Filter & Search ----------------
+    function getFilteredRecords(records) {
+      return records.filter(r => {
+        if (activeFilter !== "all" && levelKey(r.final_level) !== activeFilter) return false;
+        if (searchQuery) {
+          const hay = `${r.station_id} ${r.district} ${r.notes}`.toLowerCase();
+          if (!hay.includes(searchQuery)) return false;
+        }
+        return true;
+      });
+    }
+
+    function updateFilterPills(records) {
+      const counts = { all: records.length, dispatch: 0, waitlist: 0, level1: 0, normal: 0 };
+      for (const r of records) counts[levelKey(r.final_level)] += 1;
+
+      const labels = [
+        ["all", `All (${counts.all})`],
+        ["dispatch", `Dispatched (${counts.dispatch})`],
+        ["waitlist", `Waitlisted (${counts.waitlist})`],
+        ["level1", `Level 1 (${counts.level1})`],
+        ["normal", `Normal (${counts.normal})`]
+      ];
+      document.getElementById("filterPills").innerHTML = labels.map(([k, txt]) =>
+        `<button type="button" class="pill-btn ${activeFilter === k ? "active" : ""}" onclick="setFilter('${k}')">${txt}</button>`
+      ).join("");
+    }
+
+    function setFilter(key) {
+      activeFilter = key;
+      if (lastState) renderFilteredWorkspace();
+    }
+
+    function setSearch(val) {
+      searchQuery = val.trim().toLowerCase();
+      if (lastState) renderFilteredWorkspace();
+    }
+
+    function renderFilteredWorkspace() {
+      if (!lastState) return;
+      updateFilterPills(lastState.records);
+      const filtered = getFilteredRecords(lastState.records);
+
+      const tbody = document.getElementById("tableBody");
+      tbody.innerHTML = "";
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">No stations match the current filter. Click "All" to reset.</td></tr>`;
+      } else {
+        for (const r of filtered) {
+          let badgeClass = "b-norm";
+          if (r.final_level === "Level 2 — Dispatch Team") badgeClass = "b-l2";
+          else if (r.final_level.startsWith("Level 2 — Waitlisted")) badgeClass = "b-wait";
+          else if (r.final_level.startsWith("Level 1")) badgeClass = "b-l1";
+
+          const rehBadge = r.is_pm25_rehearsal ? `<span class="badge b-reh">REHEARSAL</span>` : "";
+          const noteText = r.notes
+            ? `<br><small><strong>Note:</strong> ${escapeHtml(r.notes)}${r.note_bonus ? " (+15)" : ""}</small>`
+            : "";
+          const teamText = r.teams_allocated > 0 ? `<br><small><strong>Allocated:</strong> ${r.teams_allocated} team</small>` : "";
+
+          const tr = document.createElement("tr");
+          tr.dataset.station = r.station_id;
+          tr.title = "Inspect station math & locate on map";
+          tr.tabIndex = 0;
+          if (r.station_id === selectedStationId) tr.classList.add("active");
+          tr.innerHTML = `
+            <td><strong>${escapeHtml(r.station_id)}</strong><br><small>${escapeHtml(r.district)} (Sites: ${r.sensitive_sites}, Wt: ${r.priority_weight})</small></td>
+            <td><strong>${r.effective_pm25.toFixed(1)}</strong> µg/m³ ${rehBadge}<br><small>${escapeHtml(r.pm25_source)}</small><br><small>Wind ${r.live_wind_ms.toFixed(1)} m/s @ ${escapeHtml(r.live_wx_time.slice(11,16))}</small></td>
+            <td>${r.hist_exceed_75_pct}% &gt;75<br><small>p90: ${r.hist_p90_pm25} | Calm: ${r.hist_calm_mean}</small></td>
+            <td><strong>${r.composite_score}</strong>${noteText}</td>
+            <td><span class="badge ${badgeClass}">${escapeHtml(r.final_level)}</span>${teamText}<br><small>${escapeHtml(r.rule_reason)}</small></td>
+          `;
+          tr.addEventListener("click", () => selectStation(r.station_id, true));
+          tr.addEventListener("keydown", e => {
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectStation(r.station_id, true); }
+          });
+          tbody.appendChild(tr);
+        }
+      }
+
+      renderMap(filtered);
+    }
+
+    // ---------------- Errors & CSV ----------------
     function showError(msg) {
       const box = document.getElementById("errorBox");
       box.style.display = "block";
@@ -641,7 +1065,6 @@
       box.textContent = "";
     }
 
-    // Proper CSV parser supporting quoted fields containing commas
     function parseCSV(text) {
       const rows = [];
       let row = [], cell = "", inQuotes = false;
@@ -669,6 +1092,7 @@
       });
     }
 
+    // ---------------- Core Data & Policy Computation ----------------
     async function computeLiveState() {
       clearError();
 
@@ -678,12 +1102,10 @@
 
       const fetchTimeISO = new Date().toISOString();
 
-      // 1. Load stored big-data summary
       const sumRes = await fetch(`./summary.json?_cb=${Date.now()}`, { cache: "no-store" });
       if (!sumRes.ok) throw new Error("Could not load summary.json. Make sure summary.json is in the same GitHub folder as index.html.");
       const summary = await sumRes.json();
 
-      // 2. Load live Google Sheet CSV
       const sheetUrl = new URL(SHEET_CSV_URL);
       sheetUrl.searchParams.set("_cb", Date.now());
       const sheetRes = await fetch(sheetUrl.toString(), { cache: "no-store" });
@@ -691,7 +1113,6 @@
       const sheetRows = parseCSV(await sheetRes.text());
       if (!sheetRows.length) throw new Error("Google Sheet returned 0 rows.");
 
-      // 3. Fetch live Open-Meteo Air Quality + Weather for all Sheet coordinates
       const lats = sheetRows.map(r => r.lat).join(",");
       const lons = sheetRows.map(r => r.lon).join(",");
 
@@ -709,7 +1130,6 @@
       const aqList = Array.isArray(aqRaw) ? aqRaw : [aqRaw];
       const wxList = Array.isArray(wxRaw) ? wxRaw : [wxRaw];
 
-      // 4. Rule 4: Check fleet rehearsal override
       let fleetCapacity = 4;
       let isFleetRehearsal = false;
       for (const r of sheetRows) {
@@ -722,7 +1142,6 @@
 
       const priorityKeywords = ["school", "sports", "hospital", "clinic", "roadworks", "event"];
 
-      // 5. Evaluate each row per Policy Rules 2, 3, 4
       const records = sheetRows.map((row, idx) => {
         const hist = summary.stations[row.station_id] || {};
         const liveAq = aqList[idx]?.current || {};
@@ -791,7 +1210,6 @@
         };
       });
 
-      // 6. Rule 5: Rank Level 2 eligible stations & allocate scarce teams with tie-breaks
       const level2Queue = records
         .filter(r => r.eligible_level2)
         .sort((a, b) => {
@@ -803,21 +1221,21 @@
         });
 
       let teamsRemaining = fleetCapacity;
+      const teamAssignments = [];
       for (const r of level2Queue) {
         if (teamsRemaining >= r.teams_required) {
           r.final_level = "Level 2 — Dispatch Team";
           r.teams_allocated = r.teams_required;
           teamsRemaining -= r.teams_required;
+          for (let t = 0; t < r.teams_allocated; t++) teamAssignments.push(r.station_id);
         } else {
           r.final_level = "Level 2 — Waitlisted (No Team)";
           r.teams_allocated = 0;
         }
       }
 
-      // Sort display table by composite score descending
       records.sort((a, b) => b.composite_score - a.composite_score);
 
-      // Scene data for the header illustration
       const wx0 = wxList[0]?.current || {};
       const temps = wxList.map(w => Number(w?.current?.temperature_2m)).filter(Number.isFinite);
       const scene = {
@@ -836,13 +1254,49 @@
         fleetCapacity,
         teamsUsed: fleetCapacity - teamsRemaining,
         teamsRemaining,
+        teamAssignments,
         isFleetRehearsal,
         summary,
         records
       };
     }
 
+    function renderFleetStrip(state) {
+      const strip = document.getElementById("fleetStrip");
+      let html = `<span class="fleet-strip-label">Shift teams (${state.teamsUsed}/${state.fleetCapacity}):</span>`;
+      if (state.fleetCapacity === 0) {
+        html += `<span class="team-slot standby">0 teams available</span>`;
+      } else {
+        for (let i = 0; i < state.fleetCapacity; i++) {
+          const st = state.teamAssignments[i];
+          if (st) {
+            html += `<button type="button" class="team-slot assigned" onclick="selectStation('${escapeHtml(st)}', true)">Team ${i + 1} &rarr; ${escapeHtml(st)}</button>`;
+          } else {
+            html += `<span class="team-slot standby">Team ${i + 1} &rarr; Standby</span>`;
+          }
+        }
+      }
+      if (state.isFleetRehearsal) {
+        html += `<span class="badge b-reh">REHEARSAL FLEET</span>`;
+      }
+      strip.innerHTML = html;
+    }
+
+    function renderDrawerInsights(summary) {
+      const ni = summary.network_insights || {};
+      const md = summary.metadata || {};
+      const ul = document.getElementById("drawerInsightsList");
+      ul.innerHTML = `
+        <li><strong>Scale &amp; period:</strong> ${Number(md.clean_rows || 0).toLocaleString()} clean hourly records across 12 stations (${escapeHtml(md.dataset || "2013–2017")}).</li>
+        <li><strong>Overall network baseline:</strong> Mean PM2.5 is <strong>${ni.overall_mean_pm25 ?? "--"} µg/m³</strong>; <strong>${ni.overall_exceed_75_pct ?? "--"}%</strong> of all hours exceed 75 µg/m³.</li>
+        <li><strong>Calm-wind inversion trap:</strong> At wind &lt; 1.5 m/s, mean PM2.5 jumps to <strong>${ni.calm_mean_pm25 ?? "--"} µg/m³</strong> vs <strong>${ni.windy_mean_pm25 ?? "--"} µg/m³</strong> when wind &gt;= 3.0 m/s.</li>
+        <li><strong>Seasonal swing:</strong> Winter heating months (Nov–Feb) average <strong>${ni.winter_mean_pm25 ?? "--"} µg/m³</strong> vs <strong>${ni.summer_mean_pm25 ?? "--"} µg/m³</strong> in summer (Jun–Aug).</li>
+      `;
+    }
+
     function renderState(state) {
+      lastState = state;
+
       document.getElementById("statFleet").innerHTML =
         `${state.teamsUsed} / ${state.fleetCapacity} teams` +
         (state.isFleetRehearsal ? `<span class="badge b-reh">REHEARSAL FLEET</span>` : "");
@@ -858,46 +1312,22 @@
       document.getElementById("statTime").textContent = sampleTime.replace("T", " ");
       document.getElementById("statTimeSub").textContent = `Fetched ${new Date(state.fetchTimeISO).toLocaleTimeString()}`;
 
-      const tbody = document.getElementById("tableBody");
-      tbody.innerHTML = "";
+      renderFleetStrip(state);
+      renderDrawerInsights(state.summary);
 
-      for (const r of state.records) {
-        let badgeClass = "b-norm";
-        if (r.final_level === "Level 2 — Dispatch Team") badgeClass = "b-l2";
-        else if (r.final_level.startsWith("Level 2 — Waitlisted")) badgeClass = "b-wait";
-        else if (r.final_level.startsWith("Level 1")) badgeClass = "b-l1";
-
-        const rehBadge = r.is_pm25_rehearsal ? `<span class="badge b-reh">REHEARSAL</span>` : "";
-        const noteText = r.notes
-          ? `<br><small><strong>Note:</strong> ${escapeHtml(r.notes)}${r.note_bonus ? " (+15)" : ""}</small>`
-          : "";
-        const teamText = r.teams_allocated > 0 ? `<br><small><strong>Allocated:</strong> ${r.teams_allocated} team</small>` : "";
-
-        const tr = document.createElement("tr");
-        tr.dataset.station = r.station_id;
-        tr.title = "Show on map";
-        tr.tabIndex = 0;
-        tr.innerHTML = `
-          <td><strong>${escapeHtml(r.station_id)}</strong><br><small>${escapeHtml(r.district)} (Sites: ${r.sensitive_sites}, Wt: ${r.priority_weight})</small></td>
-          <td><strong>${r.effective_pm25.toFixed(1)}</strong> µg/m³ ${rehBadge}<br><small>${escapeHtml(r.pm25_source)}</small><br><small>Wind ${r.live_wind_ms.toFixed(1)} m/s @ ${escapeHtml(r.live_wx_time.slice(11,16))}</small></td>
-          <td>${r.hist_exceed_75_pct}% &gt;75<br><small>p90: ${r.hist_p90_pm25} | Calm: ${r.hist_calm_mean}</small></td>
-          <td><strong>${r.composite_score}</strong>${noteText}</td>
-          <td><span class="badge ${badgeClass}">${escapeHtml(r.final_level)}</span>${teamText}<br><small>${escapeHtml(r.rule_reason)}</small></td>
-        `;
-        tr.addEventListener("click", () => focusStation(r.station_id));
-        tr.addEventListener("keydown", e => {
-          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); focusStation(r.station_id); }
-        });
-        tbody.appendChild(tr);
+      // Keep selected station or default to top-risk station
+      if (!selectedStationId || !state.records.some(r => r.station_id === selectedStationId)) {
+        selectedStationId = state.records[0]?.station_id || null;
       }
 
-      renderMap(state.records);
+      renderFilteredWorkspace();
+      const activeRec = state.records.find(r => r.station_id === selectedStationId);
+      renderStationDetail(activeRec);
       renderScene(state.scene);
 
       document.getElementById("provenanceLine").textContent =
         `Sources read live at ${state.fetchTimeISO}: Google Sheet CSV (operational weights/notes/rehearsal columns), Open-Meteo Air Quality & Weather APIs (station time: ${sampleTime} CST), and stored summary.json (${state.summary.metadata.clean_rows.toLocaleString()} clean UCI records, 2013–2017).`;
     }
-
 
     // ---------------- Header illustration reacts to live weather ----------------
     const WEATHER_CODES = {
@@ -1007,8 +1437,57 @@
       $("headerArt").setAttribute("aria-label", `Beijing skyline illustration. ${caption}`);
     }
 
+    // ---------------- Safe Markdown Formatting & Clipboard ----------------
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m]));
+    }
+
+    function formatAiAnswer(raw) {
+      const safe = escapeHtml(raw);
+      const lines = safe.split(/\r?\n/);
+      let out = [];
+      let inList = false;
+
+      const inlineFmt = s => s
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*(.+?)\*/g, "<em>$1</em>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>");
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (/^#{1,3}\s+/.test(trimmed)) {
+          if (inList) { out.push("</ul>"); inList = false; }
+          out.push(`<h4>${inlineFmt(trimmed.replace(/^#{1,3}\s+/, ""))}</h4>`);
+        } else if (/^[-*•]\s+/.test(trimmed)) {
+          if (!inList) { out.push("<ul>"); inList = true; }
+          out.push(`<li>${inlineFmt(trimmed.replace(/^[-*•]\s+/, ""))}</li>`);
+        } else if (trimmed === "") {
+          if (inList) { out.push("</ul>"); inList = false; }
+        } else {
+          if (inList) { out.push("</ul>"); inList = false; }
+          out.push(`<p>${inlineFmt(trimmed)}</p>`);
+        }
+      }
+      if (inList) out.push("</ul>");
+      return out.join("");
+    }
+
+    async function copyBriefing() {
+      if (!lastRawAiAnswer) return;
+      try {
+        await navigator.clipboard.writeText(lastRawAiAnswer);
+        const btn = document.getElementById("copyBtn");
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = "Copy Briefing"; }, 1800);
+      } catch {
+        showError("Could not access clipboard automatically—please select and copy the briefing text manually.");
+      }
+    }
+
+    function clearBriefing() {
+      lastRawAiAnswer = "";
+      document.getElementById("aiAnswer").innerHTML = "";
+      document.getElementById("aiAnswerWrap").style.display = "none";
     }
 
     function setQuestion(q) {
@@ -1029,6 +1508,7 @@
 
     async function handleAsk() {
       const btn = document.getElementById("askBtn");
+      const outWrap = document.getElementById("aiAnswerWrap");
       const outBox = document.getElementById("aiAnswer");
       const question = document.getElementById("questionInput").value.trim();
       if (!question) return;
@@ -1097,8 +1577,9 @@ ${stationJson}
         document.getElementById("statUsage").textContent = `${sessionQuestions} question${sessionQuestions === 1 ? "" : "s"}`;
         document.getElementById("statUsageSub").textContent = `${sessionInTokens.toLocaleString()} input / ${sessionOutTokens.toLocaleString()} output tokens (${data.model || "AI"})`;
 
-        outBox.style.display = "block";
-        outBox.textContent = data.answer;
+        lastRawAiAnswer = data.answer;
+        outBox.innerHTML = formatAiAnswer(data.answer);
+        outWrap.style.display = "block";
       } catch (err) {
         showError(err.message);
       } finally {
