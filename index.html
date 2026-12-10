@@ -1581,4 +1581,308 @@
         '<li><strong>Scale &amp; period:</strong> ' + Number(md.clean_rows || 0).toLocaleString() + ' clean hourly records across 12 stations (' + escapeHtml(md.dataset || "2013–2017") + ').</li>' +
         '<li><strong>Overall network baseline:</strong> Mean PM2.5 is <strong>' + (ni.overall_mean_pm25 ?? "--") + ' µg/m³</strong>; <strong>' + (ni.overall_exceed_75_pct ?? "--") + '%</strong> of all hours exceed 75 µg/m³.</li>' +
         '<li><strong>Calm-wind inversion trap:</strong> At wind &lt; 1.5 m/s, mean PM2.5 jumps to <strong>' + (ni.calm_mean_pm25 ?? "--") + ' µg/m³</strong> vs <strong>' + (ni.windy_mean_pm25 ?? "--") + ' µg/m³</strong> when wind &gt;= 3.0 m/s.</li>' +
-        '<li><strong>Seasonal swing:</strong> Winter heating months (Nov–Feb) average <strong>' + (ni.winter_mean_pm25 ??
+        '<li><strong>Seasonal swing:</strong> Winter heating months (Nov–Feb) average <strong>' + (ni.winter_mean_pm25 ?? "--") + ' µg/m³</strong> vs <strong>' + (ni.summer_mean_pm25 ?? "--") + ' µg/m³</strong> in summer (Jun–Aug).</li>' +
+        '<li><strong>Time-of-day pattern:</strong> Cleanest hour is <strong>' + (dp.cleanest_hour_cst ?? "--") + ':00 CST</strong> (' + (dp.cleanest_hour_mean_pm25 ?? "--") + ' µg/m³) vs worst at <strong>' + (dp.worst_hour_cst ?? "--") + ':00 CST</strong> (' + (dp.worst_hour_mean_pm25 ?? "--") + ' µg/m³).</li>' +
+        '<li><strong>Full-year trend (2014 &rarr; 2016):</strong> Mean PM2.5 shifted from <strong>' + (yt["2014"]?.mean_pm25 ?? "--") + '</strong> (2014) to <strong>' + (yt["2016"]?.mean_pm25 ?? "--") + ' µg/m³</strong> (2016).</li>';
+    }
+
+    function renderState(state) {
+      lastState = state;
+
+      document.getElementById("statFleet").innerHTML =
+        state.teamsUsed + " / " + state.fleetCapacity + " teams" +
+        (state.isFleetRehearsal ? '<span class="badge b-reh">REHEARSAL FLEET</span>' : "");
+      document.getElementById("statFleetSub").textContent =
+        state.isFleetRehearsal ? "Overridden via override_teams_available" : "Default morning shift capacity (Rule 5)";
+
+      const dispatched = state.records.filter(r => r.final_level === "Level 2 — Dispatch Team").length;
+      const waitlisted = state.records.filter(r => r.final_level.startsWith("Level 2 — Waitlisted")).length;
+      const level1Count = state.records.filter(r => r.final_level.startsWith("Level 1")).length;
+      document.getElementById("statL2").textContent = (dispatched + waitlisted) + " stations";
+      document.getElementById("statL2Sub").textContent = dispatched + " dispatched, " + waitlisted + " waitlisted";
+
+      const sevColor = (dispatched + waitlisted) > 0 ? "#b3261e" : (level1Count > 0 ? "#c79a12" : "#2f855a");
+      document.getElementById("cardL2").style.borderTopColor = sevColor;
+      document.getElementById("cardFleet").style.borderTopColor = state.teamsUsed > 0 ? "#b3261e" : "#186291";
+
+      const sampleTime = state.records[0]?.live_aq_time || "N/A";
+      document.getElementById("statTime").textContent = sampleTime.replace("T", " ");
+      document.getElementById("statTimeSub").textContent = "Fetched " + new Date(state.fetchTimeISO).toLocaleTimeString();
+
+      renderFleetStrip(state);
+      renderDrawerInsights(state.summary);
+
+      if (!selectedStationId || !state.records.some(r => r.station_id === selectedStationId)) {
+        selectedStationId = state.records[0]?.station_id || null;
+      }
+
+      renderFilteredWorkspace();
+      renderRangeChart(state);
+      const activeRec = state.records.find(r => r.station_id === selectedStationId);
+      renderStationDetail(activeRec);
+      renderScene(state.scene);
+
+      document.getElementById("signoffStatus").innerHTML =
+        "<strong>Human sign-off:</strong> Pending review by Head of Environmental Compliance &amp; Field Operations.";
+
+      document.getElementById("provenanceLine").textContent =
+        "Sources read live at " + state.fetchTimeISO + ": Google Sheet CSV (operational weights/notes/rehearsal columns), Open-Meteo Air Quality & Weather APIs (station time: " + sampleTime + " CST), and stored summary.json (" + state.summary.metadata.clean_rows.toLocaleString() + " clean UCI records, 2013–2017).";
+    }
+
+    // ---------------- Header illustration reacts to live weather ----------------
+    const WEATHER_CODES = {
+      0: ["Clear sky", 0], 1: ["Mainly clear", 1], 2: ["Partly cloudy", 2], 3: ["Overcast", 3],
+      45: ["Fog", 3, { fog: true }], 48: ["Freezing fog", 3, { fog: true }],
+      51: ["Light drizzle", 3, { rain: 1 }], 53: ["Drizzle", 3, { rain: 1 }], 55: ["Heavy drizzle", 3, { rain: 2 }],
+      56: ["Freezing drizzle", 3, { rain: 1 }], 57: ["Freezing drizzle", 3, { rain: 2 }],
+      61: ["Light rain", 3, { rain: 1 }], 63: ["Rain", 3, { rain: 2 }], 65: ["Heavy rain", 3, { rain: 3 }],
+      66: ["Freezing rain", 3, { rain: 2 }], 67: ["Heavy freezing rain", 3, { rain: 3 }],
+      71: ["Light snow", 3, { snow: 1 }], 73: ["Snow", 3, { snow: 2 }], 75: ["Heavy snow", 3, { snow: 3 }],
+      77: ["Snow grains", 3, { snow: 1 }],
+      80: ["Light showers", 3, { rain: 1 }], 81: ["Showers", 3, { rain: 2 }], 82: ["Violent showers", 3, { rain: 3 }],
+      85: ["Snow showers", 3, { snow: 2 }], 86: ["Heavy snow showers", 3, { snow: 3 }],
+      95: ["Thunderstorm", 3, { rain: 2, thunder: true }],
+      96: ["Thunderstorm with hail", 3, { rain: 3, thunder: true }],
+      99: ["Thunderstorm with hail", 3, { rain: 3, thunder: true }]
+    };
+
+    function weatherInfo(code) {
+      const e = WEATHER_CODES[code];
+      if (!e) return { label: "Weather unavailable", cloud: 1, rain: 0, snow: 0, fog: false, thunder: false };
+      return Object.assign({ label: e[0], cloud: e[1], rain: 0, snow: 0, fog: false, thunder: false }, e[2] || {});
+    }
+
+    function pmBand(pm) {
+      if (pm >= 150) return "severe";
+      if (pm >= 75) return "unhealthy";
+      if (pm >= 35) return "moderate";
+      return "good";
+    }
+
+    let lastParticleKey = "";
+
+    function renderScene(sc) {
+      const $ = id => document.getElementById(id);
+      if (!sc || !$("headerArt")) return;
+
+      const w = weatherInfo(sc.code);
+      const day = sc.isDay !== 0;
+      const gloomy = w.cloud >= 3 || w.rain || w.snow || w.fog;
+
+      let sky;
+      if (day) {
+        sky = w.fog ? "#8e9ca7" : w.snow ? "#8296a6" : w.rain ? "#55697a"
+            : gloomy ? "#71879a" : (w.cloud >= 2 ? "#6a93b4" : "#5d8fb8");
+      } else {
+        sky = gloomy ? "#17232e" : "#0c1824";
+      }
+      $("sceneSky").setAttribute("fill", sky);
+
+      const pm = sc.avgPm25;
+      const hazeOp = Math.min(0.62, Math.max(0.04, pm / 260));
+      const hazeColor = pm >= 150 ? "#9a7f58" : "#b8a98c";
+      $("sceneHaze").setAttribute("opacity", hazeOp.toFixed(2));
+      $("hazeStopA").setAttribute("stop-color", hazeColor);
+      $("hazeStopB").setAttribute("stop-color", hazeColor);
+
+      const sunBase = w.cloud === 0 ? 0.95 : w.cloud === 1 ? 0.9 : w.cloud === 2 ? 0.6 : 0;
+      $("sceneSun").setAttribute("opacity", day ? (sunBase * (1 - hazeOp * 0.7)).toFixed(2) : "0");
+      $("sunDisc").setAttribute("fill", pm >= 150 ? "#d9803a" : "#f0c25a");
+      $("sceneMoon").setAttribute("opacity", !day && w.cloud <= 2 ? (w.cloud === 2 ? "0.6" : "0.92") : "0");
+      $("sceneStars").setAttribute("opacity", !day && w.cloud <= 1 ? (1 - hazeOp).toFixed(2) : "0");
+
+      $("sceneClouds").setAttribute("fill", !day ? "#3b4b59" : (w.rain || w.snow || w.fog || w.cloud >= 3) ? "#9aa9b5" : "#eef3f7");
+      $("cloudA").setAttribute("opacity", w.cloud >= 1 ? "1" : "0");
+      $("cloudB").setAttribute("opacity", w.cloud >= 2 ? "1" : "0");
+      $("cloudC").setAttribute("opacity", w.cloud >= 3 ? "1" : "0");
+
+      $("sceneWindows").setAttribute("opacity", day ? "0.3" : "0.95");
+
+      $("sceneFog").setAttribute("opacity", w.fog ? "1" : "0");
+      $("sceneBolt").setAttribute("opacity", w.thunder ? "0.9" : "0");
+      $("sceneBolt").style.display = w.thunder ? "" : "none";
+
+      const windLines = sc.wind >= 8 ? 5 : sc.wind >= 5 ? 3 : sc.wind >= 3 ? 1 : 0;
+      const key = w.rain + "-" + w.snow + "-" + windLines;
+      if (key !== lastParticleKey) {
+        lastParticleKey = key;
+        const rnd = (a, b) => a + Math.random() * (b - a);
+
+        const rainCount = [0, 16, 32, 52][w.rain];
+        let rain = "";
+        for (let i = 0; i < rainCount; i++) {
+          const x = rnd(0, 430).toFixed(1), y = rnd(0, 30).toFixed(1);
+          rain += '<line class="rain-drop" x1="' + x + '" y1="' + y + '" x2="' + (x - 3).toFixed(1) + '" y2="' + (Number(y) + 9).toFixed(1) + '" stroke="#d4e6f3" stroke-width="1.2" stroke-linecap="round" opacity="0.6" style="animation-delay:-' + rnd(0, 0.85).toFixed(2) + 's"/>';
+        }
+        $("sceneRain").innerHTML = rain;
+
+        const snowCount = [0, 14, 28, 46][w.snow];
+        let snow = "";
+        for (let i = 0; i < snowCount; i++) {
+          snow += '<circle class="snow-flake" cx="' + rnd(0, 430).toFixed(1) + '" cy="' + rnd(0, 30).toFixed(1) + '" r="' + rnd(1.2, 2.6).toFixed(1) + '" fill="#ffffff" opacity="0.8" style="animation-delay:-' + rnd(0, 5).toFixed(2) + 's;animation-duration:' + rnd(4, 7).toFixed(1) + 's"/>';
+        }
+        $("sceneSnow").innerHTML = snow;
+
+        let wind = "";
+        for (let i = 0; i < windLines; i++) {
+          const y = rnd(30, 125).toFixed(1);
+          wind += '<line class="wind-streak" x1="0" y1="' + y + '" x2="' + rnd(30, 60).toFixed(0) + '" y2="' + y + '" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity="0.5" style="animation-delay:-' + rnd(0, 2.2).toFixed(2) + 's"/>';
+        }
+        $("sceneWind").innerHTML = wind;
+      }
+
+      const tempText = Number.isFinite(sc.temp) ? sc.temp.toFixed(0) + " °C · " : "";
+      const caption = w.label + (day ? "" : " (night)") + " · " + tempText + "wind " + sc.wind.toFixed(1) + " m/s · avg PM2.5 " + pm.toFixed(0) + " µg/m³ (" + pmBand(pm) + ")" + (sc.rehearsal ? " · rehearsal active" : "");
+      $("sceneCaption").textContent = caption;
+      $("headerArt").setAttribute("aria-label", "Beijing skyline illustration. " + caption);
+    }
+
+    // ---------------- Safe Markdown Formatting & Clipboard ----------------
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m]));
+    }
+
+    function formatAiAnswer(raw) {
+      const safe = escapeHtml(raw);
+      const lines = safe.split(/\r?\n/);
+      let out = [];
+      let inList = false;
+
+      const inlineFmt = s => s
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*(.+?)\*/g, "<em>$1</em>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>");
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (/^#{1,3}\s+/.test(trimmed)) {
+          if (inList) { out.push("</ul>"); inList = false; }
+          out.push("<h4>" + inlineFmt(trimmed.replace(/^#{1,3}\s+/, "")) + "</h4>");
+        } else if (/^[-*•]\s+/.test(trimmed)) {
+          if (!inList) { out.push("<ul>"); inList = true; }
+          out.push("<li>" + inlineFmt(trimmed.replace(/^[-*•]\s+/, "")) + "</li>");
+        } else if (trimmed === "") {
+          if (inList) { out.push("</ul>"); inList = false; }
+        } else {
+          if (inList) { out.push("</ul>"); inList = false; }
+          out.push("<p>" + inlineFmt(trimmed) + "</p>");
+        }
+      }
+      if (inList) out.push("</ul>");
+      return out.join("");
+    }
+
+    async function copyBriefing() {
+      if (!lastRawAiAnswer) return;
+      try {
+        await navigator.clipboard.writeText(lastRawAiAnswer);
+        const btn = document.getElementById("copyBtn");
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = "Copy Briefing"; }, 1800);
+      } catch {
+        showError("Could not access clipboard automatically—please select and copy the briefing text manually.");
+      }
+    }
+
+    function clearBriefing() {
+      lastRawAiAnswer = "";
+      document.getElementById("aiAnswer").innerHTML = "";
+      document.getElementById("aiAnswerWrap").style.display = "none";
+    }
+
+    function setQuestion(q) {
+      document.getElementById("questionInput").value = q;
+      handleAsk();
+    }
+
+    async function refreshAllData() {
+      try {
+        const state = await computeLiveState();
+        renderState(state);
+        return state;
+      } catch (err) {
+        showError(err.message);
+        return null;
+      }
+    }
+
+    async function handleAsk() {
+      const btn = document.getElementById("askBtn");
+      const outWrap = document.getElementById("aiAnswerWrap");
+      const outBox = document.getElementById("aiAnswer");
+      const question = document.getElementById("questionInput").value.trim();
+      if (!question) return;
+
+      btn.disabled = true;
+      btn.textContent = "Fetching live sources & asking AI...";
+
+      try {
+        const state = await computeLiveState();
+        if (!state) return;
+        renderState(state);
+
+        if (WORKER_URL.includes("PASTE_YOUR")) {
+          throw new Error("Please paste your Cloudflare Worker URL in index.html first.");
+        }
+
+        const systemPrompt = [
+          "You are the decision-support assistant for the Head of Environmental Compliance & Field Operations.",
+          "Rules you MUST obey:",
+          "1. All policy calculations, scores, tie-breaks, and team allocations have ALREADY been computed in code and provided below. Never alter or invent numbers.",
+          "2. Every number you state MUST cite its exact source and timestamp/period (e.g., 'Open-Meteo live at ...', 'Google Sheet', or 'UCI Historical Summary 2013–2017').",
+          "3. Mention any [REHEARSAL] overrides or operational notes clearly.",
+          "4. If the question is out of scope under Rule 6 (indoor HVAC, chemical spills, factory fines, medical advice, multi-month budgeting) or cannot be answered from the provided JSON, honestly refuse and redirect per Rule 6.",
+          "5. Keep answers concise, structured, and executive-ready. End with a reminder that a human makes the final decision."
+        ].join("\n");
+
+        const stationJson = JSON.stringify(
+          state.records,
+          (key, value) => (key === "lat" || key === "lon") ? undefined : value,
+          2
+        );
+
+        const userPrompt = [
+          "USER QUESTION:\n" + question,
+          "DECISION POLICY:\n" + DECISION_POLICY_TEXT,
+          "SHIFT CAPACITY & METADATA:\n- Fetch timestamp (UTC): " + state.fetchTimeISO + "\n- Fleet capacity: " + state.fleetCapacity + " teams (" + state.teamsUsed + " used, " + state.teamsRemaining + " remaining)" + (state.isFleetRehearsal ? " [REHEARSAL FLEET OVERRIDE ACTIVE]" : ""),
+          "HISTORICAL NETWORK INSIGHTS (UCI 2013-2017, " + state.summary.metadata.clean_rows + " valid rows):\n" + JSON.stringify(state.summary.network_insights, null, 2),
+          "HISTORICAL YEARLY TREND & TIME-OF-DAY (UCI 2013-2017):\n" + JSON.stringify({ yearly_trend: state.summary.yearly_trend || {}, diurnal_pattern: state.summary.diurnal_pattern || {} }, null, 2),
+          "COMPUTED STATION TABLE (sorted by composite_score):\n" + stationJson
+        ].join("\n\n");
+
+        const aiRes = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ systemPrompt, userPrompt })
+        });
+
+        const data = await aiRes.json();
+        if (!aiRes.ok || data.error) {
+          throw new Error(data.error || "Worker returned an error.");
+        }
+
+        sessionQuestions += 1;
+        sessionInTokens += Number(data.usage?.inputTokens || 0);
+        sessionOutTokens += Number(data.usage?.outputTokens || 0);
+
+        document.getElementById("statUsage").textContent = sessionQuestions + " question" + (sessionQuestions === 1 ? "" : "s");
+        document.getElementById("statUsageSub").textContent = sessionInTokens.toLocaleString() + " input / " + sessionOutTokens.toLocaleString() + " output tokens (" + (data.model || "AI") + ")";
+
+        lastRawAiAnswer = data.answer;
+        outBox.innerHTML = formatAiAnswer(data.answer);
+        outWrap.style.display = "block";
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Ask & Refresh Live Data";
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initMap();
+      refreshAllData();
+    });
+  </script>
+</body>
+</html>
