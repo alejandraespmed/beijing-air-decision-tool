@@ -17,6 +17,45 @@
     "winter_mean_pm25": 94.99,
     "summer_mean_pm25": 64.67
   },
+  "yearly_trend": {
+    "2013": {
+      "hours": 86892,
+      "mean_pm25": 80.04,
+      "exceed_75_pct": 41.27,
+      "note": "Partial year (Mar-Dec)"
+    },
+    "2014": {
+      "hours": 102255,
+      "mean_pm25": 85.58,
+      "exceed_75_pct": 43.07,
+      "note": "Full calendar year"
+    },
+    "2015": {
+      "hours": 102826,
+      "mean_pm25": 79.66,
+      "exceed_75_pct": 37.69,
+      "note": "Full calendar year"
+    },
+    "2016": {
+      "hours": 103091,
+      "mean_pm25": 71.89,
+      "exceed_75_pct": 34.45,
+      "note": "Full calendar year"
+    },
+    "2017": {
+      "hours": 16648,
+      "mean_pm25": 92.71,
+      "exceed_75_pct": 40.07,
+      "note": "Partial year (Jan-Feb)"
+    }
+  },
+  "diurnal_pattern": {
+    "cleanest_hour_cst": 7,
+    "cleanest_hour_mean_pm25": 73.29,
+    "worst_hour_cst": 22,
+    "worst_hour_mean_pm25": 88.85,
+    "dispatch_07_cst_mean_pm25": 73.29
+  },
   "stations": {
     "Aotizhongxin": {
       "valid_hours": 34125,
