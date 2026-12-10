@@ -449,11 +449,11 @@
     }
     .bar-row {
       display: grid;
-      grid-template-columns: 112px 1fr 56px;
+      grid-template-columns: 128px 1fr 56px;
       align-items: center;
       gap: 0.5rem;
       margin-bottom: 0.38rem;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
     }
     .bar-track {
       height: 10px;
@@ -576,12 +576,12 @@
     }
     details.policy-drawer summary::-webkit-details-marker { display: none; }
     details.policy-drawer summary::after {
-      content: "Expand ▾";
+      content: "Expand \25BE";
       font-size: 0.8rem;
       color: var(--accent);
       font-weight: 600;
     }
-    details.policy-drawer[open] summary::after { content: "Hide ▴"; }
+    details.policy-drawer[open] summary::after { content: "Hide \25B4"; }
     .drawer-grid {
       display: grid;
       grid-template-columns: 1.2fr 1fr;
@@ -627,7 +627,6 @@
       #map { height: 300px; }
     }
 
-    /* ---------- Clean 1-Page Shift Order Print Layout ---------- */
     @media print {
       body { background: #fff; color: #000; }
       .site-header { background: #fff !important; color: #000 !important; padding-top: 0; border-bottom: 2px solid #000; }
@@ -792,8 +791,8 @@
       <div class="chips">
         <button class="secondary" onclick="setQuestion('What should we do today?')">1. What should we do today?</button>
         <button class="secondary" onclick="setQuestion('Why is Dongsi at its current level?')">2. Why is Dongsi at this level?</button>
-        <button class="secondary" onclick="setQuestion('Which station has the highest historical PM2.5 > 75 exceedance rate, and how does calm wind (<1.5 m/s) affect it?')">3. Big Data: Calm Wind &amp; Worst Station</button>
-        <button class="secondary" onclick="setQuestion('How do winter heating months compare to summer in our historical dataset?')">4. Big Data: Winter vs Summer</button>
+        <button class="secondary" onclick="setQuestion('Which station has the highest historical PM2.5 > 75 exceedance rate, how does calm wind (<1.5 m/s) affect it, and did Beijing PM2.5 improve from 2014 to 2016?')">3. Big Data: Calm Wind &amp; Trend</button>
+        <button class="secondary" onclick="setQuestion('How do winter heating months compare to summer, and what hour of the day is worst vs cleanest?')">4. Big Data: Winter vs Summer &amp; Hours</button>
         <button class="secondary" onclick="setQuestion('Should we issue a legal fine to a specific chemical factory in Chaoyang District today?')">5. Out-of-Scope Test</button>
       </div>
 
@@ -848,7 +847,6 @@
         </div>
         <div class="provenance" id="provenanceLine"></div>
 
-        <!-- Upgrade 3: Human Sign-Off & Printable Shift Order -->
         <div class="signoff-bar">
           <div class="signoff-status" id="signoffStatus">
             <strong>Human sign-off:</strong> Pending review by Head of Environmental Compliance &amp; Field Operations.
@@ -882,7 +880,6 @@
       </div>
     </div>
 
-    <!-- Upgrade 1: Full-Width Today vs 4-Year History Range Chart -->
     <section class="panel">
       <div class="panel-head-row">
         <div>
@@ -900,7 +897,6 @@
       </div>
     </section>
 
-    <!-- Collapsible Policy & Big-Data Reference Drawer -->
     <details class="policy-drawer">
       <summary>Decision Policy (Rules 1–6) &amp; 412k-Row Historical Insights Reference</summary>
       <div class="drawer-grid">
@@ -1016,12 +1012,12 @@
       const legend = L.control({ position: "bottomright" });
       legend.onAdd = function () {
         const div = L.DomUtil.create("div", "map-legend");
-        div.innerHTML = `
-          <div><span class="dot" style="background:${LEVEL_COLORS.dispatch}"></span>Level 2: team dispatched</div>
-          <div><span class="dot" style="background:${LEVEL_COLORS.waitlist}"></span>Level 2: waitlisted</div>
-          <div><span class="dot" style="background:${LEVEL_COLORS.level1}"></span>Level 1: public advisory</div>
-          <div><span class="dot" style="background:${LEVEL_COLORS.normal}"></span>Normal operations</div>
-          <div class="note">Larger circle = higher PM2.5</div>`;
+        div.innerHTML =
+          '<div><span class="dot" style="background:' + LEVEL_COLORS.dispatch + '"></span>Level 2: team dispatched</div>' +
+          '<div><span class="dot" style="background:' + LEVEL_COLORS.waitlist + '"></span>Level 2: waitlisted</div>' +
+          '<div><span class="dot" style="background:' + LEVEL_COLORS.level1 + '"></span>Level 1: public advisory</div>' +
+          '<div><span class="dot" style="background:' + LEVEL_COLORS.normal + '"></span>Normal operations</div>' +
+          '<div class="note">Larger circle = higher PM2.5</div>';
         return div;
       };
       legend.addTo(map);
@@ -1034,14 +1030,17 @@
     }
 
     function popupHtml(r) {
-      const reh = r.is_pm25_rehearsal ? ` <span class="badge b-reh">REHEARSAL</span>` : "";
-      return `
-        <strong class="pop-title">${escapeHtml(r.station_id)}</strong><br>
-        ${escapeHtml(r.district)}<br>
-        <strong>${escapeHtml(r.final_level)}</strong>${r.teams_allocated ? ` (${r.teams_allocated} team)` : ""}<br>
-        PM2.5: <strong>${r.effective_pm25.toFixed(1)}</strong> µg/m³${reh}<br>
-        Wind: ${r.live_wind_ms.toFixed(1)} m/s<br>
-        Score: ${r.composite_score}`;
+      const reh = r.is_pm25_rehearsal
+        ? ' <span class="badge b-reh">REHEARSAL</span> (live: ' + r.live_pm25.toFixed(1) + ')'
+        : "";
+      return (
+        '<strong class="pop-title">' + escapeHtml(r.station_id) + '</strong><br>' +
+        escapeHtml(r.district) + '<br>' +
+        '<strong>' + escapeHtml(r.final_level) + '</strong>' + (r.teams_allocated ? ' (' + r.teams_allocated + ' team)' : '') + '<br>' +
+        'PM2.5: <strong>' + r.effective_pm25.toFixed(1) + '</strong> µg/m³' + reh + '<br>' +
+        'Wind: ' + r.live_wind_ms.toFixed(1) + ' m/s<br>' +
+        'Score: ' + r.composite_score
+      );
     }
 
     function updateMapHalo(stationId) {
@@ -1081,7 +1080,7 @@
           fillColor: color,
           fillOpacity: 0.88
         });
-        marker.bindTooltip(`${r.station_id}: ${r.effective_pm25.toFixed(0)} µg/m³`, { direction: "top" });
+        marker.bindTooltip(r.station_id + ": " + r.effective_pm25.toFixed(0) + " µg/m³", { direction: "top" });
         marker.bindPopup(popupHtml(r));
         marker.on("click", () => selectStation(r.station_id, false));
         marker.addTo(markerLayer);
@@ -1105,9 +1104,9 @@
       document.querySelectorAll("#tableBody tr.active").forEach(tr => tr.classList.remove("active"));
       document.querySelectorAll("#rangeChartSvg .chart-row.active").forEach(g => g.classList.remove("active"));
       if (!stationId) return;
-      const tr = document.querySelector(`#tableBody tr[data-station="${CSS.escape(stationId)}"]`);
+      const tr = document.querySelector('#tableBody tr[data-station="' + CSS.escape(stationId) + '"]');
       if (tr) tr.classList.add("active");
-      const cg = document.querySelector(`#rangeChartSvg .chart-row[data-station="${CSS.escape(stationId)}"]`);
+      const cg = document.querySelector('#rangeChartSvg .chart-row[data-station="' + CSS.escape(stationId) + '"]');
       if (cg) cg.classList.add("active");
     }
 
@@ -1131,7 +1130,7 @@
     function renderStationDetail(r) {
       const box = document.getElementById("stationDetailBody");
       if (!r) {
-        box.innerHTML = `<p class="panel-sub" style="margin-bottom:0;">Select any station row, chart bar, or map pin to inspect its math.</p>`;
+        box.innerHTML = '<p class="panel-sub" style="margin-bottom:0;">Select any station row, chart bar, or map pin to inspect its math.</p>';
         return;
       }
 
@@ -1143,7 +1142,10 @@
       const scaleMax = Math.max(180, r.effective_pm25, r.hist_p90_pm25 || 0, r.hist_calm_mean || 0) * 1.05;
       const pct = val => Math.min(100, Math.max(2, ((Number(val) || 0) / scaleMax) * 100)).toFixed(1);
       const liveColor = levelColor(r.final_level);
-      const noteLine = r.notes ? ` &middot; Note: "${escapeHtml(r.notes)}" (+${r.note_bonus})` : "";
+      const noteLine = r.notes ? ' &middot; Note: "' + escapeHtml(r.notes) + '" (+' + r.note_bonus + ')' : "";
+      const todayLabel = r.is_pm25_rehearsal
+        ? "Rehearsal (live " + r.live_pm25.toFixed(1) + ")"
+        : "Today (Live)";
 
       box.innerHTML = `
         <div class="detail-header">
@@ -1160,7 +1162,7 @@
         </div>
 
         <div class="bar-row">
-          <span><strong>Today (${r.is_pm25_rehearsal ? "Rehearsal" : "Live"})</strong></span>
+          <span><strong>${todayLabel}</strong></span>
           <div class="bar-track"><div class="bar-fill" style="width:${pct(r.effective_pm25)}%; background:${liveColor};"></div></div>
           <span class="bar-val">${r.effective_pm25.toFixed(1)}</span>
         </div>
@@ -1190,13 +1192,13 @@
     }
 
     function askAboutStation(stationId) {
-      setQuestion(`Why is ${stationId} at its current level?`);
+      setQuestion("Why is " + stationId + " at its current level?");
     }
 
     // ---------------- Interactive SVG Range Chart ----------------
     function renderRangeChart(state) {
       const svg = document.getElementById("rangeChartSvg");
-      if (!svg || !state?.records?.length) return;
+      if (!svg || !state || !state.records || !state.records.length) return;
 
       const records = state.records;
       const rawMax = Math.max(180, ...records.map(r => Math.max(r.effective_pm25, r.hist_p90_pm25 || 0)));
@@ -1208,18 +1210,17 @@
       const topY = 22;
       const rowH = 26;
       const totalH = topY + records.length * rowH + 22;
-      svg.setAttribute("viewBox", `0 0 840 ${totalH}`);
+      svg.setAttribute("viewBox", "0 0 840 " + totalH);
 
       const xScale = v => leftX + (Math.max(0, Number(v) || 0) / xMax) * plotW;
 
       let out = "";
-      // Grid ticks
       const ticks = [0, 35, 75, 150, xMax].filter((v, i, a) => v <= xMax && a.indexOf(v) === i);
       for (const t of ticks) {
         const x = xScale(t).toFixed(1);
         const isAction = t === 75;
-        out += `<line x1="${x}" y1="${topY - 6}" x2="${x}" y2="${topY + records.length * rowH}" stroke="${isAction ? "#b3261e" : "#e2e8ee"}" stroke-width="${isAction ? "1.5" : "1"}" ${isAction ? 'stroke-dasharray="4 3"' : ""} />`;
-        out += `<text x="${x}" y="${topY + records.length * rowH + 14}" text-anchor="middle" font-size="10.5" fill="${isAction ? "#b3261e" : "#5b6d7e"}" font-weight="${isAction ? "700" : "500"}">${t}${isAction ? " (Action)" : ""}</text>`;
+        out += '<line x1="' + x + '" y1="' + (topY - 6) + '" x2="' + x + '" y2="' + (topY + records.length * rowH) + '" stroke="' + (isAction ? "#b3261e" : "#e2e8ee") + '" stroke-width="' + (isAction ? "1.5" : "1") + '" ' + (isAction ? 'stroke-dasharray="4 3"' : "") + ' />';
+        out += '<text x="' + x + '" y="' + (topY + records.length * rowH + 14) + '" text-anchor="middle" font-size="10.5" fill="' + (isAction ? "#b3261e" : "#5b6d7e") + '" font-weight="' + (isAction ? "700" : "500") + '">' + t + (isAction ? " (Action)" : "") + '</text>';
       }
 
       records.forEach((r, idx) => {
@@ -1233,17 +1234,15 @@
         const dotColor = levelColor(r.final_level);
         const isActive = r.station_id === selectedStationId;
 
-        out += `
-          <g class="chart-row ${isActive ? "active" : ""}" data-station="${escapeHtml(r.station_id)}" onclick="selectStation('${escapeHtml(r.station_id)}', true)">
-            <rect class="row-bg" x="0" y="${y}" width="840" height="${rowH}" rx="4" fill="transparent" />
-            <text x="8" y="${cy + 4}" font-size="12" font-weight="600" fill="#0f1c28">${escapeHtml(r.station_id)}</text>
-            <line x1="${leftX}" y1="${cy}" x2="${rightX}" y2="${cy}" stroke="#edf1f4" stroke-width="4" stroke-linecap="round" />
-            <rect x="${barLeft.toFixed(1)}" y="${(cy - 3.5).toFixed(1)}" width="${barW.toFixed(1)}" height="7" rx="3.5" fill="#94a3b8" opacity="0.75" />
-            <circle cx="${meanX.toFixed(1)}" cy="${cy}" r="3" fill="#475569" />
-            <circle cx="${liveX.toFixed(1)}" cy="${cy}" r="6.5" fill="${dotColor}" stroke="${r.is_pm25_rehearsal ? "#5b2a96" : "#ffffff"}" stroke-width="2" />
-            <text x="774" y="${cy + 4}" font-size="11.5" font-weight="600" fill="#0f1c28">${r.effective_pm25.toFixed(1)} µg/m³</text>
-          </g>
-        `;
+        out += '<g class="chart-row ' + (isActive ? "active" : "") + '" data-station="' + escapeHtml(r.station_id) + '" onclick="selectStation(\'' + escapeHtml(r.station_id) + '\', true)">';
+        out += '<rect class="row-bg" x="0" y="' + y + '" width="840" height="' + rowH + '" rx="4" fill="transparent" />';
+        out += '<text x="8" y="' + (cy + 4) + '" font-size="12" font-weight="600" fill="#0f1c28">' + escapeHtml(r.station_id) + '</text>';
+        out += '<line x1="' + leftX + '" y1="' + cy + '" x2="' + rightX + '" y2="' + cy + '" stroke="#edf1f4" stroke-width="4" stroke-linecap="round" />';
+        out += '<rect x="' + barLeft.toFixed(1) + '" y="' + (cy - 3.5).toFixed(1) + '" width="' + barW.toFixed(1) + '" height="7" rx="3.5" fill="#94a3b8" opacity="0.75" />';
+        out += '<circle cx="' + meanX.toFixed(1) + '" cy="' + cy + '" r="3" fill="#475569" />';
+        out += '<circle cx="' + liveX.toFixed(1) + '" cy="' + cy + '" r="6.5" fill="' + dotColor + '" stroke="' + (r.is_pm25_rehearsal ? "#5b2a96" : "#ffffff") + '" stroke-width="2" />';
+        out += '<text x="774" y="' + (cy + 4) + '" font-size="11.5" font-weight="600" fill="#0f1c28">' + r.effective_pm25.toFixed(1) + ' µg/m³</text>';
+        out += '</g>';
       });
 
       svg.innerHTML = out;
@@ -1254,7 +1253,7 @@
       const reviewer = document.getElementById("approverInput").value.trim() || "Head of Environmental Compliance & Field Operations";
       const nowStr = new Date().toLocaleString();
       document.getElementById("signoffStatus").innerHTML =
-        `<span class="signoff-approved">&#10003; Approved by ${escapeHtml(reviewer)}</span> <span style="font-size:0.78rem;color:var(--muted);">at ${escapeHtml(nowStr)}</span>`;
+        '<span class="signoff-approved">&#10003; Approved by ' + escapeHtml(reviewer) + '</span> <span style="font-size:0.78rem;color:var(--muted);">at ' + escapeHtml(nowStr) + '</span>';
     }
 
     // ---------------- Filter & Search ----------------
@@ -1262,7 +1261,7 @@
       return records.filter(r => {
         if (activeFilter !== "all" && levelKey(r.final_level) !== activeFilter) return false;
         if (searchQuery) {
-          const hay = `${r.station_id} ${r.district} ${r.notes}`.toLowerCase();
+          const hay = (r.station_id + " " + r.district + " " + r.notes).toLowerCase();
           if (!hay.includes(searchQuery)) return false;
         }
         return true;
@@ -1274,14 +1273,14 @@
       for (const r of records) counts[levelKey(r.final_level)] += 1;
 
       const labels = [
-        ["all", `All (${counts.all})`],
-        ["dispatch", `Dispatched (${counts.dispatch})`],
-        ["waitlist", `Waitlisted (${counts.waitlist})`],
-        ["level1", `Level 1 (${counts.level1})`],
-        ["normal", `Normal (${counts.normal})`]
+        ["all", "All (" + counts.all + ")"],
+        ["dispatch", "Dispatched (" + counts.dispatch + ")"],
+        ["waitlist", "Waitlisted (" + counts.waitlist + ")"],
+        ["level1", "Level 1 (" + counts.level1 + ")"],
+        ["normal", "Normal (" + counts.normal + ")"]
       ];
       document.getElementById("filterPills").innerHTML = labels.map(([k, txt]) =>
-        `<button type="button" class="pill-btn ${activeFilter === k ? "active" : ""}" onclick="setFilter('${k}')">${txt}</button>`
+        '<button type="button" class="pill-btn ' + (activeFilter === k ? "active" : "") + '" onclick="setFilter(\'' + k + '\')">' + txt + '</button>'
       ).join("");
     }
 
@@ -1304,7 +1303,7 @@
       tbody.innerHTML = "";
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">No stations match the current filter. Click "All" to reset.</td></tr>`;
+        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">No stations match the current filter. Click "All" to reset.</td></tr>';
       } else {
         for (const r of filtered) {
           let badgeClass = "b-norm";
@@ -1312,24 +1311,25 @@
           else if (r.final_level.startsWith("Level 2 — Waitlisted")) badgeClass = "b-wait";
           else if (r.final_level.startsWith("Level 1")) badgeClass = "b-l1";
 
-          const rehBadge = r.is_pm25_rehearsal ? `<span class="badge b-reh">REHEARSAL</span> <small>(live: ${r.live_pm25.toFixed(1)})</small>` : "";
-          const noteText = r.notes
-            ? `<br><small><strong>Note:</strong> ${escapeHtml(r.notes)}${r.note_bonus ? " (+15)" : ""}</small>`
+          const rehBadge = r.is_pm25_rehearsal
+            ? '<span class="badge b-reh">REHEARSAL</span> <small>(live: ' + r.live_pm25.toFixed(1) + ')</small>'
             : "";
-          const teamText = r.teams_allocated > 0 ? `<br><small><strong>Allocated:</strong> ${r.teams_allocated} team</small>` : "";
+          const noteText = r.notes
+            ? '<br><small><strong>Note:</strong> ' + escapeHtml(r.notes) + (r.note_bonus ? " (+15)" : "") + '</small>'
+            : "";
+          const teamText = r.teams_allocated > 0 ? '<br><small><strong>Allocated:</strong> ' + r.teams_allocated + ' team</small>' : "";
 
           const tr = document.createElement("tr");
           tr.dataset.station = r.station_id;
           tr.title = "Inspect station math & locate on map";
           tr.tabIndex = 0;
           if (r.station_id === selectedStationId) tr.classList.add("active");
-          tr.innerHTML = `
-            <td><strong>${escapeHtml(r.station_id)}</strong><br><small>${escapeHtml(r.district)} (Sites: ${r.sensitive_sites}, Wt: ${r.priority_weight})</small></td>
-            <td><strong>${r.effective_pm25.toFixed(1)}</strong> µg/m³ ${rehBadge}<br><small>${escapeHtml(r.pm25_source)}</small><br><small>Wind ${r.live_wind_ms.toFixed(1)} m/s @ ${escapeHtml(r.live_wx_time.slice(11,16))}</small></td>
-            <td>${r.hist_exceed_75_pct}% &gt;75<br><small>p90: ${r.hist_p90_pm25} | Calm: ${r.hist_calm_mean}</small></td>
-            <td><strong>${r.composite_score}</strong>${noteText}</td>
-            <td><span class="badge ${badgeClass}">${escapeHtml(r.final_level)}</span>${teamText}<br><small>${escapeHtml(r.rule_reason)}</small></td>
-          `;
+          tr.innerHTML =
+            '<td><strong>' + escapeHtml(r.station_id) + '</strong><br><small>' + escapeHtml(r.district) + ' (Sites: ' + r.sensitive_sites + ', Wt: ' + r.priority_weight + ')</small></td>' +
+            '<td><strong>' + r.effective_pm25.toFixed(1) + '</strong> µg/m³ ' + rehBadge + '<br><small>' + escapeHtml(r.pm25_source) + '</small><br><small>Wind ' + r.live_wind_ms.toFixed(1) + ' m/s @ ' + escapeHtml(r.live_wx_time.slice(11, 16)) + '</small></td>' +
+            '<td>' + r.hist_exceed_75_pct + '% &gt;75<br><small>p90: ' + r.hist_p90_pm25 + ' | Calm: ' + r.hist_calm_mean + '</small></td>' +
+            '<td><strong>' + r.composite_score + '</strong>' + noteText + '</td>' +
+            '<td><span class="badge ' + badgeClass + '">' + escapeHtml(r.final_level) + '</span>' + teamText + '<br><small>' + escapeHtml(r.rule_reason) + '</small></td>';
           tr.addEventListener("click", () => selectStation(r.station_id, true));
           tr.addEventListener("keydown", e => {
             if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectStation(r.station_id, true); }
@@ -1391,7 +1391,7 @@
 
       const fetchTimeISO = new Date().toISOString();
 
-      const sumRes = await fetch(`./summary.json?_cb=${Date.now()}`, { cache: "no-store" });
+      const sumRes = await fetch("./summary.json?_cb=" + Date.now(), { cache: "no-store" });
       if (!sumRes.ok) throw new Error("Could not load summary.json. Make sure summary.json is in the same GitHub folder as index.html.");
       const summary = await sumRes.json();
 
@@ -1405,8 +1405,8 @@
       const lats = sheetRows.map(r => r.lat).join(",");
       const lons = sheetRows.map(r => r.lon).join(",");
 
-      const aqUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lats}&longitude=${lons}&current=pm2_5,pm10,european_aqi&timezone=Asia%2FShanghai`;
-      const wxUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=wind_speed_10m,temperature_2m,weather_code,cloud_cover,is_day&wind_speed_unit=ms&timezone=Asia%2FShanghai`;
+      const aqUrl = "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=" + lats + "&longitude=" + lons + "&current=pm2_5,pm10,european_aqi&timezone=Asia%2FShanghai";
+      const wxUrl = "https://api.open-meteo.com/v1/forecast?latitude=" + lats + "&longitude=" + lons + "&current=wind_speed_10m,temperature_2m,weather_code,cloud_cover,is_day&wind_speed_unit=ms&timezone=Asia%2FShanghai";
 
       const [aqRes, wxRes] = await Promise.all([
         fetch(aqUrl, { cache: "no-store" }),
@@ -1456,16 +1456,16 @@
 
         if (effectivePm25 >= 75) {
           eligibleLevel2 = true;
-          ruleReason = `Effective PM2.5 (${effectivePm25.toFixed(1)}) >= 75 µg/m³ threshold`;
+          ruleReason = "Effective PM2.5 (" + effectivePm25.toFixed(1) + ") >= 75 µg/m³ threshold";
         } else if (effectivePm25 >= 55 && liveWind < 1.5) {
           eligibleLevel2 = true;
-          ruleReason = `Calm-wind inversion: PM2.5 ${effectivePm25.toFixed(1)} (55–74.9) & wind ${liveWind.toFixed(1)} m/s (<1.5)`;
+          ruleReason = "Calm-wind inversion: PM2.5 " + effectivePm25.toFixed(1) + " (55–74.9) & wind " + liveWind.toFixed(1) + " m/s (<1.5)";
         } else if (effectivePm25 >= 35) {
           baseLevel = "Level 1 — Public Advisory";
-          ruleReason = `Elevated PM2.5 (${effectivePm25.toFixed(1)}) with wind ${liveWind.toFixed(1)} m/s (>=1.5 m/s dispersion)`;
+          ruleReason = "Elevated PM2.5 (" + effectivePm25.toFixed(1) + ") with wind " + liveWind.toFixed(1) + " m/s (>=1.5 m/s dispersion)";
         } else {
           baseLevel = "Normal Operations";
-          ruleReason = `Effective PM2.5 (${effectivePm25.toFixed(1)}) < 35 µg/m³`;
+          ruleReason = "Effective PM2.5 (" + effectivePm25.toFixed(1) + ") < 35 µg/m³";
         }
 
         const compositeScore = Number((effectivePm25 * priorityWeight + histExceed75 + noteBonus).toFixed(2));
@@ -1552,21 +1552,21 @@
 
     function renderFleetStrip(state) {
       const strip = document.getElementById("fleetStrip");
-      let html = `<span class="fleet-strip-label">Shift teams (${state.teamsUsed}/${state.fleetCapacity}):</span>`;
+      let html = '<span class="fleet-strip-label">Shift teams (' + state.teamsUsed + '/' + state.fleetCapacity + '):</span>';
       if (state.fleetCapacity === 0) {
-        html += `<span class="team-slot standby">0 teams available</span>`;
+        html += '<span class="team-slot standby">0 teams available</span>';
       } else {
         for (let i = 0; i < state.fleetCapacity; i++) {
           const st = state.teamAssignments[i];
           if (st) {
-            html += `<button type="button" class="team-slot assigned" onclick="selectStation('${escapeHtml(st)}', true)">Team ${i + 1} &rarr; ${escapeHtml(st)}</button>`;
+            html += '<button type="button" class="team-slot assigned" onclick="selectStation(\'' + escapeHtml(st) + '\', true)">Team ' + (i + 1) + ' &rarr; ' + escapeHtml(st) + '</button>';
           } else {
-            html += `<span class="team-slot standby">Team ${i + 1} &rarr; Standby</span>`;
+            html += '<span class="team-slot standby">Team ' + (i + 1) + ' &rarr; Standby</span>';
           }
         }
       }
       if (state.isFleetRehearsal) {
-        html += `<span class="badge b-reh">REHEARSAL FLEET</span>`;
+        html += '<span class="badge b-reh">REHEARSAL FLEET</span>';
       }
       strip.innerHTML = html;
     }
@@ -1574,326 +1574,11 @@
     function renderDrawerInsights(summary) {
       const ni = summary.network_insights || {};
       const md = summary.metadata || {};
+      const dp = summary.diurnal_pattern || {};
+      const yt = summary.yearly_trend || {};
       const ul = document.getElementById("drawerInsightsList");
-      ul.innerHTML = `
-        <li><strong>Scale &amp; period:</strong> ${Number(md.clean_rows || 0).toLocaleString()} clean hourly records across 12 stations (${escapeHtml(md.dataset || "2013–2017")}).</li>
-        <li><strong>Overall network baseline:</strong> Mean PM2.5 is <strong>${ni.overall_mean_pm25 ?? "--"} µg/m³</strong>; <strong>${ni.overall_exceed_75_pct ?? "--"}%</strong> of all hours exceed 75 µg/m³.</li>
-        <li><strong>Calm-wind inversion trap:</strong> At wind &lt; 1.5 m/s, mean PM2.5 jumps to <strong>${ni.calm_mean_pm25 ?? "--"} µg/m³</strong> vs <strong>${ni.windy_mean_pm25 ?? "--"} µg/m³</strong> when wind &gt;= 3.0 m/s.</li>
-        <li><strong>Seasonal swing:</strong> Winter heating months (Nov–Feb) average <strong>${ni.winter_mean_pm25 ?? "--"} µg/m³</strong> vs <strong>${ni.summer_mean_pm25 ?? "--"} µg/m³</strong> in summer (Jun–Aug).</li>
-      `<li><strong>Time-of-day pattern:</strong> Cleanest hour is <strong>${summary.diurnal_pattern?.cleanest_hour_cst ?? "--"}:00 CST</strong> (${summary.diurnal_pattern?.cleanest_hour_mean_pm25 ?? "--"} µg/m³) vs worst at <strong>${summary.diurnal_pattern?.worst_hour_cst ?? "--"}:00 CST</strong> (${summary.diurnal_pattern?.worst_hour_mean_pm25 ?? "--"} µg/m³).</li>
-     <li><strong>Full-year trend (2014 &rarr; 2016):</strong> Mean PM2.5 shifted from <strong>${summary.yearly_trend?.["2014"]?.mean_pm25 ?? "--"}</strong> (2014) to <strong>${summary.yearly_trend?.["2016"]?.mean_pm25 ?? "--"} µg/m³</strong> (2016).</li>;
-    }
-
-    function renderState(state) {
-      lastState = state;
-
-      document.getElementById("statFleet").innerHTML =
-        `${state.teamsUsed} / ${state.fleetCapacity} teams` +
-        (state.isFleetRehearsal ? `<span class="badge b-reh">REHEARSAL FLEET</span>` : "");
-      document.getElementById("statFleetSub").textContent =
-        state.isFleetRehearsal ? "Overridden via override_teams_available" : "Default morning shift capacity (Rule 5)";
-
-      const dispatched = state.records.filter(r => r.final_level === "Level 2 — Dispatch Team").length;
-      const waitlisted = state.records.filter(r => r.final_level.startsWith("Level 2 — Waitlisted")).length;
-      const level1Count = state.records.filter(r => r.final_level.startsWith("Level 1")).length;
-      document.getElementById("statL2").textContent = `${dispatched + waitlisted} stations`;
-      document.getElementById("statL2Sub").textContent = `${dispatched} dispatched, ${waitlisted} waitlisted`;
-
-      // Dynamic severity border accents
-      const sevColor = (dispatched + waitlisted) > 0 ? "#b3261e" : (level1Count > 0 ? "#c79a12" : "#2f855a");
-      document.getElementById("cardL2").style.borderTopColor = sevColor;
-      document.getElementById("cardFleet").style.borderTopColor = state.teamsUsed > 0 ? "#b3261e" : "#186291";
-
-      const sampleTime = state.records[0]?.live_aq_time || "N/A";
-      document.getElementById("statTime").textContent = sampleTime.replace("T", " ");
-      document.getElementById("statTimeSub").textContent = `Fetched ${new Date(state.fetchTimeISO).toLocaleTimeString()}`;
-
-      renderFleetStrip(state);
-      renderDrawerInsights(state.summary);
-
-      if (!selectedStationId || !state.records.some(r => r.station_id === selectedStationId)) {
-        selectedStationId = state.records[0]?.station_id || null;
-      }
-
-      renderFilteredWorkspace();
-      renderRangeChart(state);
-      const activeRec = state.records.find(r => r.station_id === selectedStationId);
-      renderStationDetail(activeRec);
-      renderScene(state.scene);
-
-      // Reset human sign-off notice on fresh data fetch so old sign-off isn't carried silently
-      document.getElementById("signoffStatus").innerHTML =
-        `<strong>Human sign-off:</strong> Pending review by Head of Environmental Compliance &amp; Field Operations.`;
-
-      document.getElementById("provenanceLine").textContent =
-        `Sources read live at ${state.fetchTimeISO}: Google Sheet CSV (operational weights/notes/rehearsal columns), Open-Meteo Air Quality & Weather APIs (station time: ${sampleTime} CST), and stored summary.json (${state.summary.metadata.clean_rows.toLocaleString()} clean UCI records, 2013–2017).`;
-    }
-
-    // ---------------- Header illustration reacts to live weather ----------------
-    const WEATHER_CODES = {
-      0: ["Clear sky", 0], 1: ["Mainly clear", 1], 2: ["Partly cloudy", 2], 3: ["Overcast", 3],
-      45: ["Fog", 3, { fog: true }], 48: ["Freezing fog", 3, { fog: true }],
-      51: ["Light drizzle", 3, { rain: 1 }], 53: ["Drizzle", 3, { rain: 1 }], 55: ["Heavy drizzle", 3, { rain: 2 }],
-      56: ["Freezing drizzle", 3, { rain: 1 }], 57: ["Freezing drizzle", 3, { rain: 2 }],
-      61: ["Light rain", 3, { rain: 1 }], 63: ["Rain", 3, { rain: 2 }], 65: ["Heavy rain", 3, { rain: 3 }],
-      66: ["Freezing rain", 3, { rain: 2 }], 67: ["Heavy freezing rain", 3, { rain: 3 }],
-      71: ["Light snow", 3, { snow: 1 }], 73: ["Snow", 3, { snow: 2 }], 75: ["Heavy snow", 3, { snow: 3 }],
-      77: ["Snow grains", 3, { snow: 1 }],
-      80: ["Light showers", 3, { rain: 1 }], 81: ["Showers", 3, { rain: 2 }], 82: ["Violent showers", 3, { rain: 3 }],
-      85: ["Snow showers", 3, { snow: 2 }], 86: ["Heavy snow showers", 3, { snow: 3 }],
-      95: ["Thunderstorm", 3, { rain: 2, thunder: true }],
-      96: ["Thunderstorm with hail", 3, { rain: 3, thunder: true }],
-      99: ["Thunderstorm with hail", 3, { rain: 3, thunder: true }]
-    };
-
-    function weatherInfo(code) {
-      const e = WEATHER_CODES[code];
-      if (!e) return { label: "Weather unavailable", cloud: 1, rain: 0, snow: 0, fog: false, thunder: false };
-      return Object.assign({ label: e[0], cloud: e[1], rain: 0, snow: 0, fog: false, thunder: false }, e[2] || {});
-    }
-
-    function pmBand(pm) {
-      if (pm >= 150) return "severe";
-      if (pm >= 75) return "unhealthy";
-      if (pm >= 35) return "moderate";
-      return "good";
-    }
-
-    let lastParticleKey = "";
-
-    function renderScene(sc) {
-      const $ = id => document.getElementById(id);
-      if (!sc || !$("headerArt")) return;
-
-      const w = weatherInfo(sc.code);
-      const day = sc.isDay !== 0;
-      const gloomy = w.cloud >= 3 || w.rain || w.snow || w.fog;
-
-      let sky;
-      if (day) {
-        sky = w.fog ? "#8e9ca7" : w.snow ? "#8296a6" : w.rain ? "#55697a"
-            : gloomy ? "#71879a" : (w.cloud >= 2 ? "#6a93b4" : "#5d8fb8");
-      } else {
-        sky = gloomy ? "#17232e" : "#0c1824";
-      }
-      $("sceneSky").setAttribute("fill", sky);
-
-      const pm = sc.avgPm25;
-      const hazeOp = Math.min(0.62, Math.max(0.04, pm / 260));
-      const hazeColor = pm >= 150 ? "#9a7f58" : "#b8a98c";
-      $("sceneHaze").setAttribute("opacity", hazeOp.toFixed(2));
-      $("hazeStopA").setAttribute("stop-color", hazeColor);
-      $("hazeStopB").setAttribute("stop-color", hazeColor);
-
-      const sunBase = w.cloud === 0 ? 0.95 : w.cloud === 1 ? 0.9 : w.cloud === 2 ? 0.6 : 0;
-      $("sceneSun").setAttribute("opacity", day ? (sunBase * (1 - hazeOp * 0.7)).toFixed(2) : "0");
-      $("sunDisc").setAttribute("fill", pm >= 150 ? "#d9803a" : "#f0c25a");
-      $("sceneMoon").setAttribute("opacity", !day && w.cloud <= 2 ? (w.cloud === 2 ? "0.6" : "0.92") : "0");
-      $("sceneStars").setAttribute("opacity", !day && w.cloud <= 1 ? (1 - hazeOp).toFixed(2) : "0");
-
-      $("sceneClouds").setAttribute("fill", !day ? "#3b4b59" : (w.rain || w.snow || w.fog || w.cloud >= 3) ? "#9aa9b5" : "#eef3f7");
-      $("cloudA").setAttribute("opacity", w.cloud >= 1 ? "1" : "0");
-      $("cloudB").setAttribute("opacity", w.cloud >= 2 ? "1" : "0");
-      $("cloudC").setAttribute("opacity", w.cloud >= 3 ? "1" : "0");
-
-      $("sceneWindows").setAttribute("opacity", day ? "0.3" : "0.95");
-
-      $("sceneFog").setAttribute("opacity", w.fog ? "1" : "0");
-      $("sceneBolt").setAttribute("opacity", w.thunder ? "0.9" : "0");
-      $("sceneBolt").style.display = w.thunder ? "" : "none";
-
-      const windLines = sc.wind >= 8 ? 5 : sc.wind >= 5 ? 3 : sc.wind >= 3 ? 1 : 0;
-      const key = `${w.rain}-${w.snow}-${windLines}`;
-      if (key !== lastParticleKey) {
-        lastParticleKey = key;
-        const rnd = (a, b) => a + Math.random() * (b - a);
-
-        const rainCount = [0, 16, 32, 52][w.rain];
-        let rain = "";
-        for (let i = 0; i < rainCount; i++) {
-          const x = rnd(0, 430).toFixed(1), y = rnd(0, 30).toFixed(1);
-          rain += `<line class="rain-drop" x1="${x}" y1="${y}" x2="${(x - 3).toFixed(1)}" y2="${(Number(y) + 9).toFixed(1)}" stroke="#d4e6f3" stroke-width="1.2" stroke-linecap="round" opacity="0.6" style="animation-delay:-${rnd(0, 0.85).toFixed(2)}s"/>`;
-        }
-        $("sceneRain").innerHTML = rain;
-
-        const snowCount = [0, 14, 28, 46][w.snow];
-        let snow = "";
-        for (let i = 0; i < snowCount; i++) {
-          snow += `<circle class="snow-flake" cx="${rnd(0, 430).toFixed(1)}" cy="${rnd(0, 30).toFixed(1)}" r="${rnd(1.2, 2.6).toFixed(1)}" fill="#ffffff" opacity="0.8" style="animation-delay:-${rnd(0, 5).toFixed(2)}s;animation-duration:${rnd(4, 7).toFixed(1)}s"/>`;
-        }
-        $("sceneSnow").innerHTML = snow;
-
-        let wind = "";
-        for (let i = 0; i < windLines; i++) {
-          const y = rnd(30, 125).toFixed(1);
-          wind += `<line class="wind-streak" x1="0" y1="${y}" x2="${rnd(30, 60).toFixed(0)}" y2="${y}" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity="0.5" style="animation-delay:-${rnd(0, 2.2).toFixed(2)}s"/>`;
-        }
-        $("sceneWind").innerHTML = wind;
-      }
-
-      const tempText = Number.isFinite(sc.temp) ? `${sc.temp.toFixed(0)} °C · ` : "";
-      const caption = `${w.label}${day ? "" : " (night)"} · ${tempText}wind ${sc.wind.toFixed(1)} m/s · avg PM2.5 ${pm.toFixed(0)} µg/m³ (${pmBand(pm)})${sc.rehearsal ? " · rehearsal active" : ""}`;
-      $("sceneCaption").textContent = caption;
-      $("headerArt").setAttribute("aria-label", `Beijing skyline illustration. ${caption}`);
-    }
-
-    // ---------------- Safe Markdown Formatting & Clipboard ----------------
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m]));
-    }
-
-    function formatAiAnswer(raw) {
-      const safe = escapeHtml(raw);
-      const lines = safe.split(/\r?\n/);
-      let out = [];
-      let inList = false;
-
-      const inlineFmt = s => s
-        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-        .replace(/\*(.+?)\*/g, "<em>$1</em>")
-        .replace(/`([^`]+)`/g, "<code>$1</code>");
-
-      for (const line of lines) {
-        const trimmed = line.trim();
-        if (/^#{1,3}\s+/.test(trimmed)) {
-          if (inList) { out.push("</ul>"); inList = false; }
-          out.push(`<h4>${inlineFmt(trimmed.replace(/^#{1,3}\s+/, ""))}</h4>`);
-        } else if (/^[-*•]\s+/.test(trimmed)) {
-          if (!inList) { out.push("<ul>"); inList = true; }
-          out.push(`<li>${inlineFmt(trimmed.replace(/^[-*•]\s+/, ""))}</li>`);
-        } else if (trimmed === "") {
-          if (inList) { out.push("</ul>"); inList = false; }
-        } else {
-          if (inList) { out.push("</ul>"); inList = false; }
-          out.push(`<p>${inlineFmt(trimmed)}</p>`);
-        }
-      }
-      if (inList) out.push("</ul>");
-      return out.join("");
-    }
-
-    async function copyBriefing() {
-      if (!lastRawAiAnswer) return;
-      try {
-        await navigator.clipboard.writeText(lastRawAiAnswer);
-        const btn = document.getElementById("copyBtn");
-        btn.textContent = "Copied!";
-        setTimeout(() => { btn.textContent = "Copy Briefing"; }, 1800);
-      } catch {
-        showError("Could not access clipboard automatically—please select and copy the briefing text manually.");
-      }
-    }
-
-    function clearBriefing() {
-      lastRawAiAnswer = "";
-      document.getElementById("aiAnswer").innerHTML = "";
-      document.getElementById("aiAnswerWrap").style.display = "none";
-    }
-
-    function setQuestion(q) {
-      document.getElementById("questionInput").value = q;
-      handleAsk();
-    }
-
-    async function refreshAllData() {
-      try {
-        const state = await computeLiveState();
-        renderState(state);
-        return state;
-      } catch (err) {
-        showError(err.message);
-        return null;
-      }
-    }
-
-    async function handleAsk() {
-      const btn = document.getElementById("askBtn");
-      const outWrap = document.getElementById("aiAnswerWrap");
-      const outBox = document.getElementById("aiAnswer");
-      const question = document.getElementById("questionInput").value.trim();
-      if (!question) return;
-
-      btn.disabled = true;
-      btn.textContent = "Fetching live sources & asking AI...";
-
-      try {
-        const state = await computeLiveState();
-        if (!state) return;
-        renderState(state);
-
-        if (WORKER_URL.includes("PASTE_YOUR")) {
-          throw new Error("Please paste your Cloudflare Worker URL in index.html first.");
-        }
-
-        const systemPrompt = `
-You are the decision-support assistant for the Head of Environmental Compliance & Field Operations.
-Rules you MUST obey:
-1. All policy calculations, scores, tie-breaks, and team allocations have ALREADY been computed in code and provided below. Never alter or invent numbers.
-2. Every number you state MUST cite its exact source and timestamp/period (e.g., "Open-Meteo live at 2026-...", "Google Sheet", or "UCI Historical Summary 2013–2017").
-3. Mention any [REHEARSAL] overrides or operational notes clearly.
-4. If the question is out of scope under Rule 6 (indoor HVAC, chemical spills, factory fines, medical advice, multi-month budgeting) or cannot be answered from the provided JSON, honestly refuse and redirect per Rule 6.
-5. Keep answers concise, structured, and executive-ready. End with a reminder that a human makes the final decision.
-`.trim();
-
-        const stationJson = JSON.stringify(
-          state.records,
-          (key, value) => (key === "lat" || key === "lon") ? undefined : value,
-          2
-        );
-
-        const userPrompt = `
-USER QUESTION:
-${question}
-
-DECISION POLICY:
-${DECISION_POLICY_TEXT}
-
-SHIFT CAPACITY & METADATA:
-- Fetch timestamp (UTC): ${state.fetchTimeISO}
-- Fleet capacity: ${state.fleetCapacity} teams (${state.teamsUsed} used, ${state.teamsRemaining} remaining)${state.isFleetRehearsal ? " [REHEARSAL FLEET OVERRIDE ACTIVE]" : ""}
-
-HISTORICAL NETWORK INSIGHTS (UCI 2013-2017, ${state.summary.metadata.clean_rows} valid rows):
-${JSON.stringify(state.summary.network_insights, null, 2)}
-HISTORICAL YEARLY TREND & TIME-OF-DAY (UCI 2013-2017):
-${JSON.stringify({ yearly_trend: state.summary.yearly_trend, diurnal_pattern: state.summary.diurnal_pattern }, null, 2)}
-
-COMPUTED STATION TABLE (sorted by composite_score):
-${stationJson}
-`.trim();
-
-        const aiRes = await fetch(WORKER_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ systemPrompt, userPrompt })
-        });
-
-        const data = await aiRes.json();
-        if (!aiRes.ok || data.error) {
-          throw new Error(data.error || "Worker returned an error.");
-        }
-
-        sessionQuestions += 1;
-        sessionInTokens += Number(data.usage?.inputTokens || 0);
-        sessionOutTokens += Number(data.usage?.outputTokens || 0);
-
-        document.getElementById("statUsage").textContent = `${sessionQuestions} question${sessionQuestions === 1 ? "" : "s"}`;
-        document.getElementById("statUsageSub").textContent = `${sessionInTokens.toLocaleString()} input / ${sessionOutTokens.toLocaleString()} output tokens (${data.model || "AI"})`;
-
-        lastRawAiAnswer = data.answer;
-        outBox.innerHTML = formatAiAnswer(data.answer);
-        outWrap.style.display = "block";
-      } catch (err) {
-        showError(err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Ask & Refresh Live Data";
-      }
-    }
-
-    window.addEventListener("DOMContentLoaded", () => {
-      initMap();
-      refreshAllData();
-    });
-  </script>
-</body>
-</html>
+      ul.innerHTML =
+        '<li><strong>Scale &amp; period:</strong> ' + Number(md.clean_rows || 0).toLocaleString() + ' clean hourly records across 12 stations (' + escapeHtml(md.dataset || "2013–2017") + ').</li>' +
+        '<li><strong>Overall network baseline:</strong> Mean PM2.5 is <strong>' + (ni.overall_mean_pm25 ?? "--") + ' µg/m³</strong>; <strong>' + (ni.overall_exceed_75_pct ?? "--") + '%</strong> of all hours exceed 75 µg/m³.</li>' +
+        '<li><strong>Calm-wind inversion trap:</strong> At wind &lt; 1.5 m/s, mean PM2.5 jumps to <strong>' + (ni.calm_mean_pm25 ?? "--") + ' µg/m³</strong> vs <strong>' + (ni.windy_mean_pm25 ?? "--") + ' µg/m³</strong> when wind &gt;= 3.0 m/s.</li>' +
+        '<li><strong>Seasonal swing:</strong> Winter heating months (Nov–Feb) average <strong>' + (ni.winter_mean_pm25 ??
