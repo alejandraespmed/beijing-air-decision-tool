@@ -1312,7 +1312,7 @@
           else if (r.final_level.startsWith("Level 2 — Waitlisted")) badgeClass = "b-wait";
           else if (r.final_level.startsWith("Level 1")) badgeClass = "b-l1";
 
-          const rehBadge = r.is_pm25_rehearsal ? `<span class="badge b-reh">REHEARSAL</span>` : "";
+          const rehBadge = r.is_pm25_rehearsal ? `<span class="badge b-reh">REHEARSAL</span> <small>(live: ${r.live_pm25.toFixed(1)})</small>` : "";
           const noteText = r.notes
             ? `<br><small><strong>Note:</strong> ${escapeHtml(r.notes)}${r.note_bonus ? " (+15)" : ""}</small>`
             : "";
@@ -1580,7 +1580,8 @@
         <li><strong>Overall network baseline:</strong> Mean PM2.5 is <strong>${ni.overall_mean_pm25 ?? "--"} µg/m³</strong>; <strong>${ni.overall_exceed_75_pct ?? "--"}%</strong> of all hours exceed 75 µg/m³.</li>
         <li><strong>Calm-wind inversion trap:</strong> At wind &lt; 1.5 m/s, mean PM2.5 jumps to <strong>${ni.calm_mean_pm25 ?? "--"} µg/m³</strong> vs <strong>${ni.windy_mean_pm25 ?? "--"} µg/m³</strong> when wind &gt;= 3.0 m/s.</li>
         <li><strong>Seasonal swing:</strong> Winter heating months (Nov–Feb) average <strong>${ni.winter_mean_pm25 ?? "--"} µg/m³</strong> vs <strong>${ni.summer_mean_pm25 ?? "--"} µg/m³</strong> in summer (Jun–Aug).</li>
-      `;
+      `<li><strong>Time-of-day pattern:</strong> Cleanest hour is <strong>${summary.diurnal_pattern?.cleanest_hour_cst ?? "--"}:00 CST</strong> (${summary.diurnal_pattern?.cleanest_hour_mean_pm25 ?? "--"} µg/m³) vs worst at <strong>${summary.diurnal_pattern?.worst_hour_cst ?? "--"}:00 CST</strong> (${summary.diurnal_pattern?.worst_hour_mean_pm25 ?? "--"} µg/m³).</li>
+     <li><strong>Full-year trend (2014 &rarr; 2016):</strong> Mean PM2.5 shifted from <strong>${summary.yearly_trend?.["2014"]?.mean_pm25 ?? "--"}</strong> (2014) to <strong>${summary.yearly_trend?.["2016"]?.mean_pm25 ?? "--"} µg/m³</strong> (2016).</li>;
     }
 
     function renderState(state) {
@@ -1853,6 +1854,8 @@ SHIFT CAPACITY & METADATA:
 
 HISTORICAL NETWORK INSIGHTS (UCI 2013-2017, ${state.summary.metadata.clean_rows} valid rows):
 ${JSON.stringify(state.summary.network_insights, null, 2)}
+HISTORICAL YEARLY TREND & TIME-OF-DAY (UCI 2013-2017):
+${JSON.stringify({ yearly_trend: state.summary.yearly_trend, diurnal_pattern: state.summary.diurnal_pattern }, null, 2)}
 
 COMPUTED STATION TABLE (sorted by composite_score):
 ${stationJson}
