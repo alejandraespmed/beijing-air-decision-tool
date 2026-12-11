@@ -1195,9 +1195,7 @@
         </div>
       </div>
       <div class="cond-note">AQI is indicative: it is calculated from the average PM2.5 across the 12 stations. Dispatch decisions follow the policy thresholds (35 / 75 / 150 &micro;g/m&sup3;) in the table below.</div>
-      <div class="hourly-head">Hourly forecast &middot; network average (next 24 hours)</div>
-      <div class="hourly" id="hourlyStrip"><span class="panel-sub" style="margin:0;">Loading forecast...</span></div>
-    </section>
+     
 
     <div class="status-strip">
       <div class="status-item" id="cardFleet">
@@ -2087,30 +2085,7 @@
       $("condWind").innerHTML = sc.wind.toFixed(1) + " <small>m/s</small>";
       $("condHum").textContent = Number.isFinite(sc.humidity) ? sc.humidity.toFixed(0) + " %" : "--";
 
-      const strip = $("hourlyStrip");
-      if (!sc.hourly || !sc.hourly.length) {
-        strip.innerHTML = '<span class="panel-sub" style="margin:0;">Hourly forecast not available right now.</span>';
-        return;
-      }
-      strip.innerHTML = sc.hourly.map((h, i) => {
-        const hh = String(h.time || "").slice(11, 16);
-        const hour = Number(hh.slice(0, 2));
-        const isDay = hour >= 6 && hour < 18;
-        const aqiH = h.pm === null ? null : aqiFromPm25(h.pm);
-        const stH = aqiH === null ? { bg: "#e6ecf0", fg: "#0f1c28" } : aqiStyle(aqiH);
-        const dayLabel = hh === "00:00" && h.time
-          ? '<span class="hr-day">' + escapeHtml(new Date(h.time).toLocaleDateString("en-GB", { weekday: "short" })) + '</span>'
-          : "";
-        return '<div class="hr">' +
-          '<span class="hr-time">' + (i === 0 ? "Now" : escapeHtml(hh)) + '</span>' + dayLabel +
-          '<span class="hr-aqi" style="background:' + stH.bg + ';color:' + stH.fg + ';">' + (aqiH === null ? "--" : aqiH) + '</span>' +
-          '<span class="hr-ico">' + weatherEmoji(h.code, isDay) + '</span>' +
-          '<span>' + (Number.isFinite(h.temp) ? h.temp.toFixed(0) + "°" : "--") + '</span>' +
-          '<span>' + (Number.isFinite(h.wind) ? h.wind.toFixed(1) : "--") + ' m/s</span>' +
-        '</div>';
-      }).join("");
-    }
-
+  
     const byId = id => document.getElementById(id);
 
     // ---------------- Policy engine (used by the live view and the simulator) ----------------
