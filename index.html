@@ -68,6 +68,11 @@
       --grid: #e2e8ee;
       --chart-track: #edf1f4;
       --sb-bg: #0f1c28;
+      --topbar-bg: rgba(255, 255, 255, 0.92);
+      --sim-bg: #fff4dc;
+      --sim-line: #e8c26a;
+      --sim-txt: #6b4a00;
+      --paper-sim: #f6f1e6;
 
       --sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
@@ -526,6 +531,11 @@
       color: #fff;
       border-color: var(--ink);
     }
+    :root[data-theme="dark"] .pill-btn.active {
+      background: var(--accent);
+      color: #0b131a;
+      border-color: var(--accent);
+    }
     .search-box {
       padding: 0.4rem 0.75rem;
       border: 1px solid var(--input-line);
@@ -753,7 +763,6 @@
       #map { height: 300px; }
     }
 
-
     /* ===================== Theme: dark mode ===================== */
     :root { color-scheme: light; --sb-w: 252px; }
     :root[data-theme="dark"] {
@@ -804,7 +813,6 @@
     [id^="sec-"] { scroll-margin-top: 5.6rem; }
     body { transition: background 0.25s ease, color 0.25s ease; }
 
-    /* Leaflet in dark mode */
     .leaflet-container { background: var(--surface-3); }
     .leaflet-popup-content-wrapper, .leaflet-popup-tip, .leaflet-control-layers {
       background: var(--surface); color: var(--ink);
@@ -898,14 +906,13 @@
       .only-mobile { display: grid !important; }
     }
 
-    /* ===================== Top bar: shift summary + freshness ===================== */
+    /* ===================== Top bar ===================== */
     .topbar {
       position: sticky; top: 0; z-index: 50;
-      background: var(--topbar-bg, rgba(255, 255, 255, 0.92));
+      background: var(--topbar-bg);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--line);
     }
-    :root { --topbar-bg: rgba(255, 255, 255, 0.92); }
     .topbar-row { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem 0.8rem; padding: 0.55rem 1rem; }
     .icon-btn {
       background: var(--chip); color: var(--ink); width: 36px; height: 36px; padding: 0;
@@ -944,7 +951,6 @@
     }
     body.sim-mode .sim-strip { display: flex; }
     body.sim-mode { background: var(--paper-sim); }
-    :root { --sim-bg: #fff4dc; --sim-line: #e8c26a; --sim-txt: #6b4a00; --paper-sim: #f6f1e6; }
     .b-sim { background: var(--sim-bg); color: var(--sim-txt); border: 1px solid var(--sim-line); margin-left: 0.25rem; }
 
     /* ===================== What-if simulator ===================== */
@@ -984,6 +990,8 @@
     .sim-kpi .k-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.04em; }
     .sim-kpi .k-val { font-size: 1.05rem; font-weight: 700; }
     .sim-kpi .k-val small { font-size: 0.78rem; font-weight: 500; color: var(--muted); }
+    .sim-changes { font-size: 0.82rem; color: var(--ink-soft); }
+    .sim-changes ul { margin: 0.35rem 0 0; padding-left: 1.2rem; }
     .chg { font-weight: 700; white-space: nowrap; }
     .chg.up { color: var(--red-txt); }
     .chg.down { color: var(--green-txt); }
@@ -997,9 +1005,6 @@
       .topbar-row { padding: 0.3rem 0; }
       .sim-strip { display: none; }
       body.sim-mode .sim-strip { display: flex !important; background: #fff; color: #000; border: 2px solid #000; }
-    }
-
-    @media print {
       body { background: #fff; color: #000; }
       .hero { min-height: 0; padding: 0 0 0.6rem; background: #fff !important; color: #000 !important; border-bottom: 2px solid #000; }
       .hero-scene, .hero-scrim, .crumbs, .scene-caption { display: none !important; }
@@ -1027,7 +1032,7 @@
     </div>
     <nav class="sb-nav" id="sbNav">
       <div class="sb-section-label">Overview</div>
-      <a class="sb-link" href="#sec-conditions" data-target="sec-conditions" title="Conditions"><svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/><circle cx="12" cy="16" r="1.2"/></svg><span class="sb-label">Conditions</span></a>
+      <a class="sb-link active" href="#sec-conditions" data-target="sec-conditions" title="Conditions"><svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/><circle cx="12" cy="16" r="1.2"/></svg><span class="sb-label">Conditions</span></a>
       <a class="sb-link" href="#sec-assistant" data-target="sec-assistant" title="Assistant"><svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span class="sb-label">Assistant</span></a>
       <div class="sb-section-label">Decisions</div>
       <a class="sb-link" href="#sec-sim" data-target="sec-sim" title="What-if simulator"><svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6M14 6h6M4 12h2M10 12h10M4 18h10M18 18h2"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg><span class="sb-label">What-if simulator</span><span class="sb-badge sim" id="sbBadgeSim"></span></a>
@@ -1293,7 +1298,7 @@
         </div>
         <div class="provenance" id="provenanceLine"></div>
 
-        <div class="signoff-bar">
+        <div class="signoff-bar" id="signoffBar">
           <div class="signoff-status" id="signoffStatus">
             <strong>Human sign-off:</strong> Pending review by Head of Environmental Compliance &amp; Field Operations.
           </div>
@@ -1393,16 +1398,475 @@
 6. Out of Scope: Indoor HVAC/filtration, chemical/hazmat spills, regulatory factory fines, medical diagnosis, and multi-month budgeting -> refuse and redirect to Municipal Emergency Management Bureau / Industrial Safety Division.
 `.trim();
 
+    const byId = id => document.getElementById(id);
+
     let sessionQuestions = 0;
     let sessionInTokens = 0;
     let sessionOutTokens = 0;
 
-    let lastState = null;   // what the tables and map show (live or simulated)
-    let liveState = null;   // the real, live decision
+    let lastState = null;   // what tables/map show (live or simulated)
+    let liveState = null;   // true live decision
+    let feedError = null;
     let activeFilter = "all";
     let searchQuery = "";
     let selectedStationId = null;
     let lastRawAiAnswer = "";
+
+    const sim = {
+      fleet: null,
+      delta: 0,
+      windOn: false,
+      wind: 2.0,
+      stationPm: {}
+    };
+
+    // ---------------- Theme & Sidebar ----------------
+    function initTheme() {
+      const btn = byId("themeBtn");
+      if (!btn) return;
+      const syncLabel = () => {
+        const dark = document.documentElement.getAttribute("data-theme") === "dark";
+        btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+      };
+      syncLabel();
+      btn.addEventListener("click", () => {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem("theme", next); } catch (e) {}
+        syncLabel();
+        if (lastState) renderMap(getFilteredRecords(lastState.records));
+      });
+    }
+
+    function initSidebar() {
+      const collapseBtn = byId("sbCollapse");
+      const openBtn = byId("sbOpen");
+      const backdrop = byId("sbBackdrop");
+      const links = Array.from(document.querySelectorAll(".sb-link"));
+
+      if (collapseBtn) {
+        collapseBtn.addEventListener("click", () => {
+          const collapsed = document.body.classList.toggle("sb-collapsed");
+          collapseBtn.setAttribute("aria-expanded", String(!collapsed));
+          setTimeout(() => { if (map) map.invalidateSize(); }, 280);
+        });
+      }
+      if (openBtn) {
+        openBtn.addEventListener("click", () => document.body.classList.add("sb-open"));
+      }
+      if (backdrop) {
+        backdrop.addEventListener("click", () => document.body.classList.remove("sb-open"));
+      }
+      links.forEach(a => {
+        a.addEventListener("click", () => {
+          links.forEach(x => x.classList.remove("active"));
+          a.classList.add("active");
+          document.body.classList.remove("sb-open");
+        });
+      });
+    }
+
+    function renderSidebarBadges(view) {
+      const bTable = byId("sbBadgeTable");
+      const bSim = byId("sbBadgeSim");
+      if (bTable) {
+        const l2 = view.records.filter(r => levelKey(r.final_level) === "dispatch" || levelKey(r.final_level) === "waitlist").length;
+        bTable.textContent = l2 > 0 ? String(l2) : "";
+        bTable.classList.toggle("alert", l2 > 0);
+      }
+      if (bSim) {
+        bSim.textContent = view.isSimulation ? "ON" : "";
+      }
+    }
+
+    // ---------------- Freshness & Summary Topbar ----------------
+    function freshnessSummaryText() {
+      if (!liveState) return "Live feed pending";
+      const t = liveState.aqTime ? liveState.aqTime.replace("T", " ") + " CST" : "Unknown time";
+      return "Open-Meteo @ " + t;
+    }
+
+    function markFeedError(msg) {
+      feedError = msg || "Could not refresh live feeds.";
+      updateFreshness();
+    }
+
+    function updateFreshness() {
+      const badge = byId("freshBadge");
+      const text = byId("freshText");
+      const strip = byId("freshStrip");
+      const stripMsg = byId("freshMsg");
+      if (!badge || !text || !strip) return;
+
+      if (feedError) {
+        badge.className = "fresh error";
+        text.textContent = "Feed error";
+        strip.className = "fresh-strip";
+        strip.style.display = "flex";
+        stripMsg.textContent = feedError;
+        return;
+      }
+      if (!liveState) {
+        badge.className = "fresh loading";
+        text.textContent = "Connecting...";
+        strip.style.display = "none";
+        return;
+      }
+      const ageMin = Math.max(0, Math.floor((Date.now() - Date.parse(liveState.fetchTimeISO)) / 60000));
+      if (ageMin < 15) {
+        badge.className = "fresh ok";
+        text.textContent = ageMin < 1 ? "Live · just now" : "Live · " + ageMin + "m ago";
+        strip.style.display = "none";
+      } else if (ageMin < 60) {
+        badge.className = "fresh aging";
+        text.textContent = "Aging · " + ageMin + "m ago";
+        strip.className = "fresh-strip aging";
+        strip.style.display = "flex";
+        stripMsg.textContent = "Live data is " + ageMin + " minutes old. Refresh before signing off.";
+      } else {
+        badge.className = "fresh stale";
+        text.textContent = "Stale · " + ageMin + "m ago";
+        strip.className = "fresh-strip";
+        strip.style.display = "flex";
+        stripMsg.textContent = "Live data is over " + ageMin + " minutes old. Please refresh now.";
+      }
+    }
+
+    function renderSummary(view) {
+      const dot = byId("summaryDot");
+      const txt = byId("summaryText");
+      if (!dot || !txt) return;
+
+      const dispatched = view.records.filter(r => levelKey(r.final_level) === "dispatch").length;
+      const waitlisted = view.records.filter(r => levelKey(r.final_level) === "waitlist").length;
+      const level1 = view.records.filter(r => levelKey(r.final_level) === "level1").length;
+      const avgPm = view.records.reduce((a, r) => a + r.effective_pm25, 0) / Math.max(1, view.records.length);
+
+      let color = "#2f855a";
+      if (dispatched + waitlisted > 0) color = "#b3261e";
+      else if (level1 > 0) color = "#c79a12";
+      dot.style.background = color;
+
+      const prefix = view.isSimulation ? "[SIMULATION] " : "";
+      txt.innerHTML =
+        prefix +
+        "<strong>" + dispatched + " dispatched</strong>" +
+        (waitlisted ? " (" + waitlisted + " waitlisted)" : "") +
+        " &middot; <strong>" + view.teamsUsed + "/" + view.fleetCapacity + "</strong> teams" +
+        ' <span class="sum-muted">&middot; avg PM2.5 ' + avgPm.toFixed(1) + " µg/m³</span>";
+    }
+
+    // ---------------- Policy Evaluator (Live & What-If) ----------------
+    function evaluatePolicy(inputs, opts) {
+      const fleetCapacity = Math.max(0, Math.floor(Number(opts.fleetCapacity ?? 4)));
+      const pmDelta = Number(opts.pmDelta || 0);
+      const windOverride = (opts.windOverride !== null && opts.windOverride !== undefined) ? Number(opts.windOverride) : null;
+      const stationPm = opts.stationPm || {};
+
+      const records = inputs.map(row => {
+        const basePm = row.has_override ? row.override_pm : row.live_pm25;
+        const hasStationSim = Object.prototype.hasOwnProperty.call(stationPm, row.station_id);
+        const effectivePm25 = hasStationSim
+          ? Math.max(0, Number(stationPm[row.station_id]))
+          : Math.max(0, basePm + pmDelta);
+        const effectiveWind = windOverride !== null ? windOverride : row.live_wind_ms;
+
+        let eligibleLevel2 = false;
+        let baseLevel = "Normal Operations";
+        let ruleReason = "";
+
+        if (effectivePm25 >= 75) {
+          eligibleLevel2 = true;
+          ruleReason = "Effective PM2.5 (" + effectivePm25.toFixed(1) + ") >= 75 µg/m³ threshold";
+        } else if (effectivePm25 >= 55 && effectiveWind < 1.5) {
+          eligibleLevel2 = true;
+          ruleReason = "Calm-wind inversion: PM2.5 " + effectivePm25.toFixed(1) + " (55–74.9) & wind " + effectiveWind.toFixed(1) + " m/s (<1.5)";
+        } else if (effectivePm25 >= 35) {
+          baseLevel = "Level 1 — Public Advisory";
+          ruleReason = "Elevated PM2.5 (" + effectivePm25.toFixed(1) + ") with wind " + effectiveWind.toFixed(1) + " m/s (>=1.5 m/s dispersion)";
+        } else {
+          baseLevel = "Normal Operations";
+          ruleReason = "Effective PM2.5 (" + effectivePm25.toFixed(1) + ") < 35 µg/m³";
+        }
+
+        const compositeScore = Number((effectivePm25 * row.priority_weight + row.hist_exceed_75_pct + row.note_bonus).toFixed(2));
+
+        return {
+          station_id: row.station_id,
+          district: row.district,
+          lat: row.lat,
+          lon: row.lon,
+          sensitive_sites: row.sensitive_sites,
+          priority_weight: row.priority_weight,
+          teams_required: row.teams_required,
+          notes: row.notes,
+          note_bonus: row.note_bonus,
+          is_forced_dispatch: row.is_forced_dispatch,
+          live_pm25: row.live_pm25,
+          live_wind_ms: effectiveWind,
+          live_aq_time: row.live_aq_time,
+          live_wx_time: row.live_wx_time,
+          effective_pm25: effectivePm25,
+          is_pm25_rehearsal: row.has_override,
+          pm25_source: hasStationSim || pmDelta !== 0
+            ? "What-If Simulator (live: " + row.live_pm25.toFixed(1) + ")"
+            : (row.has_override ? "Google Sheet override_live_pm25 [REHEARSAL]" : "Open-Meteo Air Quality (live)"),
+          hist_mean_pm25: row.hist_mean_pm25,
+          hist_p90_pm25: row.hist_p90_pm25,
+          hist_exceed_75_pct: row.hist_exceed_75_pct,
+          hist_calm_mean: row.hist_calm_mean,
+          composite_score: compositeScore,
+          eligible_level2: eligibleLevel2 || row.is_forced_dispatch,
+          final_level: baseLevel,
+          teams_allocated: 0,
+          rule_reason: ruleReason
+        };
+      });
+
+      const byScoreAndTieBreak = (a, b) => {
+        if (b.composite_score !== a.composite_score) return b.composite_score - a.composite_score;
+        if (b.sensitive_sites !== a.sensitive_sites) return b.sensitive_sites - a.sensitive_sites;
+        if (b.priority_weight !== a.priority_weight) return b.priority_weight - a.priority_weight;
+        if (b.hist_exceed_75_pct !== a.hist_exceed_75_pct) return b.hist_exceed_75_pct - a.hist_exceed_75_pct;
+        return a.station_id.localeCompare(b.station_id);
+      };
+
+      let teamsRemaining = fleetCapacity;
+      const teamAssignments = [];
+
+      const forcedQueue = records.filter(r => r.is_forced_dispatch).sort(byScoreAndTieBreak);
+      for (const r of forcedQueue) {
+        if (teamsRemaining >= r.teams_required) {
+          r.final_level = "Level 2 — Manual Dispatch (Note)";
+          r.teams_allocated = r.teams_required;
+          r.rule_reason = 'Manual dispatch override via notes ("' + r.notes + '")';
+          teamsRemaining -= r.teams_required;
+          for (let t = 0; t < r.teams_allocated; t++) teamAssignments.push({ id: r.station_id, manual: true });
+        } else {
+          r.final_level = "Level 2 — Waitlisted (No Team)";
+          r.teams_allocated = 0;
+          r.rule_reason = "Manual dispatch requested in notes, but fleet capacity exhausted";
+        }
+      }
+
+      const level2Queue = records.filter(r => r.eligible_level2 && !r.is_forced_dispatch).sort(byScoreAndTieBreak);
+      for (const r of level2Queue) {
+        if (teamsRemaining >= r.teams_required) {
+          r.final_level = "Level 2 — Dispatch Team";
+          r.teams_allocated = r.teams_required;
+          teamsRemaining -= r.teams_required;
+          for (let t = 0; t < r.teams_allocated; t++) teamAssignments.push({ id: r.station_id, manual: false });
+        } else {
+          r.final_level = "Level 2 — Waitlisted (No Team)";
+          r.teams_allocated = 0;
+        }
+      }
+
+      records.sort((a, b) => b.composite_score - a.composite_score);
+
+      return {
+        records,
+        teamsUsed: fleetCapacity - teamsRemaining,
+        teamsRemaining,
+        teamAssignments
+      };
+    }
+
+    // ---------------- What-If Simulator Controls ----------------
+    function isSimActive() {
+      if (!liveState) return false;
+      const fleetChanged = sim.fleet !== null && sim.fleet !== liveState.fleetCapacity;
+      return fleetChanged || sim.delta !== 0 || sim.windOn || Object.keys(sim.stationPm).length > 0;
+    }
+
+    function buildView(state) {
+      if (!isSimActive()) {
+        return Object.assign({}, state, { isSimulation: false });
+      }
+      const fleetCapacity = sim.fleet !== null ? sim.fleet : state.fleetCapacity;
+      const evald = evaluatePolicy(state.inputs, {
+        fleetCapacity,
+        pmDelta: sim.delta,
+        windOverride: sim.windOn ? sim.wind : null,
+        stationPm: sim.stationPm
+      });
+      return Object.assign({}, state, {
+        isSimulation: true,
+        fleetCapacity,
+        teamsUsed: evald.teamsUsed,
+        teamsRemaining: evald.teamsRemaining,
+        teamAssignments: evald.teamAssignments,
+        records: evald.records
+      });
+    }
+
+    function setupSimulator() {
+      const fleetEl = byId("simFleet");
+      const deltaEl = byId("simDelta");
+      const windOnEl = byId("simWindOn");
+      const windEl = byId("simWind");
+      const addBtn = byId("simAdd");
+      const stationPmEl = byId("simStationPm");
+
+      if (fleetEl) {
+        fleetEl.addEventListener("input", () => {
+          sim.fleet = Number(fleetEl.value);
+          syncSimControls(false);
+          renderDecisionViews();
+        });
+      }
+      if (deltaEl) {
+        deltaEl.addEventListener("input", () => {
+          sim.delta = Number(deltaEl.value);
+          syncSimControls(false);
+          renderDecisionViews();
+        });
+      }
+      if (windOnEl) {
+        windOnEl.addEventListener("change", () => {
+          sim.windOn = windOnEl.checked;
+          if (windEl) windEl.disabled = !sim.windOn;
+          syncSimControls(false);
+          renderDecisionViews();
+        });
+      }
+      if (windEl) {
+        windEl.addEventListener("input", () => {
+          sim.wind = Number(windEl.value);
+          syncSimControls(false);
+          renderDecisionViews();
+        });
+      }
+
+      const addStationOverride = () => {
+        const st = byId("simStation")?.value;
+        const val = Number(stationPmEl?.value);
+        if (!st || stationPmEl?.value === "" || isNaN(val) || val < 0) return;
+        sim.stationPm[st] = val;
+        stationPmEl.value = "";
+        syncSimControls(false);
+        renderDecisionViews();
+      };
+      if (addBtn) addBtn.addEventListener("click", addStationOverride);
+      if (stationPmEl) {
+        stationPmEl.addEventListener("keydown", e => {
+          if (e.key === "Enter") { e.preventDefault(); addStationOverride(); }
+        });
+      }
+    }
+
+    function removeSimStation(st) {
+      delete sim.stationPm[st];
+      syncSimControls(false);
+      renderDecisionViews();
+    }
+
+    function syncSimControls(resetToLive) {
+      if (resetToLive && liveState) {
+        sim.fleet = liveState.fleetCapacity;
+      }
+      const fleetVal = sim.fleet !== null ? sim.fleet : (liveState ? liveState.fleetCapacity : 4);
+
+      if (byId("simFleet")) byId("simFleet").value = String(fleetVal);
+      if (byId("simFleetVal")) byId("simFleetVal").textContent = fleetVal + " team" + (fleetVal === 1 ? "" : "s");
+
+      if (byId("simDelta")) byId("simDelta").value = String(sim.delta);
+      if (byId("simDeltaVal")) byId("simDeltaVal").textContent = (sim.delta >= 0 ? "+" : "") + sim.delta + " µg/m³";
+
+      if (byId("simWindOn")) byId("simWindOn").checked = sim.windOn;
+      if (byId("simWind")) {
+        byId("simWind").disabled = !sim.windOn;
+        byId("simWind").value = String(sim.wind);
+      }
+      if (byId("simWindVal")) byId("simWindVal").textContent = sim.windOn ? sim.wind.toFixed(1) + " m/s" : "live";
+
+      const sel = byId("simStation");
+      if (sel && liveState && liveState.inputs && sel.options.length !== liveState.inputs.length) {
+        sel.innerHTML = liveState.inputs.map(r => '<option value="' + escapeHtml(r.station_id) + '">' + escapeHtml(r.station_id) + '</option>').join("");
+      }
+
+      const chipsEl = byId("simChips");
+      if (chipsEl) {
+        chipsEl.innerHTML = Object.entries(sim.stationPm).map(([st, val]) =>
+          '<span class="sim-chip">' + escapeHtml(st) + ': ' + Number(val).toFixed(0) + ' µg/m³ <button type="button" onclick="removeSimStation(\'' + escapeHtml(st) + '\')" aria-label="Remove ' + escapeHtml(st) + ' override">&times;</button></span>'
+        ).join("");
+      }
+
+      const active = isSimActive();
+      const badge = byId("simBadge");
+      const resetBtn = byId("simReset");
+      if (badge) {
+        badge.textContent = active ? "Simulation ON" : "Simulation off";
+        badge.classList.toggle("on", active);
+      }
+      if (resetBtn) resetBtn.disabled = !active;
+    }
+
+    function resetSimulation() {
+      sim.fleet = liveState ? liveState.fleetCapacity : 4;
+      sim.delta = 0;
+      sim.windOn = false;
+      sim.wind = 2.0;
+      sim.stationPm = {};
+      syncSimControls(true);
+      renderDecisionViews();
+    }
+
+    function renderSimResult(state, view) {
+      const box = byId("simResult");
+      if (!box) return;
+      if (!view.isSimulation) {
+        box.innerHTML = '<div class="sim-changes">Adjust any slider or add a station PM2.5 above to preview how team allocation changes without altering the live Google Sheet.</div>';
+        return;
+      }
+
+      const liveDisp = state.records.filter(r => levelKey(r.final_level) === "dispatch").length;
+      const simDisp = view.records.filter(r => levelKey(r.final_level) === "dispatch").length;
+      const liveWait = state.records.filter(r => levelKey(r.final_level) === "waitlist").length;
+      const simWait = view.records.filter(r => levelKey(r.final_level) === "waitlist").length;
+      const liveAvg = state.records.reduce((a, r) => a + r.effective_pm25, 0) / state.records.length;
+      const simAvg = view.records.reduce((a, r) => a + r.effective_pm25, 0) / view.records.length;
+
+      const deltaHtml = (a, b, unit) => {
+        const d = b - a;
+        if (Math.abs(d) < 0.05) return "";
+        const cls = d > 0 ? "up" : "down";
+        return ' <span class="chg ' + cls + '">(' + (d > 0 ? "+" : "") + (unit ? d.toFixed(1) : d) + (unit || "") + ')</span>';
+      };
+
+      const changedRows = [];
+      for (const sr of view.records) {
+        const lr = state.records.find(x => x.station_id === sr.station_id);
+        if (lr && lr.final_level !== sr.final_level) {
+          changedRows.push('<li><strong>' + escapeHtml(sr.station_id) + ':</strong> ' + escapeHtml(lr.final_level) + ' &rarr; <strong>' + escapeHtml(sr.final_level) + '</strong></li>');
+        }
+      }
+
+      box.innerHTML =
+        '<div class="sim-kpis">' +
+          '<div class="sim-kpi"><div class="k-label">Dispatched</div><div class="k-val">' + simDisp + ' <small>(live: ' + liveDisp + ')</small>' + deltaHtml(liveDisp, simDisp, "") + '</div></div>' +
+          '<div class="sim-kpi"><div class="k-label">Waitlisted</div><div class="k-val">' + simWait + ' <small>(live: ' + liveWait + ')</small>' + deltaHtml(liveWait, simWait, "") + '</div></div>' +
+          '<div class="sim-kpi"><div class="k-label">Network avg PM2.5</div><div class="k-val">' + simAvg.toFixed(1) + ' <small>(live: ' + liveAvg.toFixed(1) + ')</small>' + deltaHtml(liveAvg, simAvg, " µg/m³") + '</div></div>' +
+        '</div>' +
+        '<div class="sim-changes">' +
+          (changedRows.length
+            ? '<strong>Stations whose decision changed (' + changedRows.length + '):</strong><ul>' + changedRows.join("") + '</ul>'
+            : '<strong>No station changed decision level</strong> under these simulated settings.') +
+        '</div>';
+    }
+
+    function updateSignoffControls(simOn) {
+      const bar = byId("signoffBar");
+      const note = byId("signoffSimNote");
+      const approveBtn = byId("approveBtn");
+      const printBtn = byId("printBtn");
+      const input = byId("approverInput");
+      if (bar) bar.classList.toggle("paused", simOn);
+      if (note) note.style.display = simOn ? "block" : "none";
+      if (approveBtn) approveBtn.disabled = simOn;
+      if (printBtn) printBtn.disabled = simOn;
+      if (input) input.disabled = simOn;
+    }
 
     // ---------------- US AQI (indicative, from PM2.5) ----------------
     const AQI_BREAKPOINTS = [
@@ -1625,9 +2089,9 @@
       const pct = val => Math.min(100, Math.max(2, ((Number(val) || 0) / scaleMax) * 100)).toFixed(1);
       const liveColor = levelColor(r.final_level);
       const noteLine = r.notes ? ' &middot; Note: "' + escapeHtml(r.notes) + '" (+' + r.note_bonus + ')' : "";
-      const todayLabel = r.is_pm25_rehearsal
-        ? "Rehearsal (live " + r.live_pm25.toFixed(1) + ")"
-        : "Today (Live)";
+      const todayLabel = lastState?.isSimulation
+        ? "Simulated"
+        : (r.is_pm25_rehearsal ? "Rehearsal (live " + r.live_pm25.toFixed(1) + ")" : "Today (Live)");
 
       box.innerHTML = `
         <div class="detail-header">
@@ -1732,7 +2196,7 @@
 
     // ---------------- Human Sign-Off ----------------
     function approveDispatch() {
-      if (typeof isSimActive === "function" && isSimActive()) return;
+      if (isSimActive()) return;
       const reviewer = document.getElementById("approverInput").value.trim() || "Head of Environmental Compliance & Field Operations";
       const nowStr = new Date().toLocaleString();
       document.getElementById("signoffStatus").innerHTML =
@@ -1951,8 +2415,6 @@
 
       const evald = evaluatePolicy(inputs, { fleetCapacity, pmDelta: 0, windOverride: null, stationPm: {} });
       const records = evald.records;
-      const teamsRemaining = evald.teamsRemaining;
-      const teamAssignments = evald.teamAssignments;
 
       const wx0 = wxList[0]?.current || {};
       const scene = {
@@ -1971,8 +2433,8 @@
         fetchTimeISO,
         fleetCapacity,
         teamsUsed: evald.teamsUsed,
-        teamsRemaining,
-        teamAssignments,
+        teamsRemaining: evald.teamsRemaining,
+        teamAssignments: evald.teamAssignments,
         isFleetRehearsal,
         summary,
         records,
@@ -1997,24 +2459,21 @@
         '<li><strong>Full-year trend (2014 &rarr; 2016):</strong> Mean PM2.5 shifted from <strong>' + (yt["2014"]?.mean_pm25 ?? "--") + '</strong> (2014) to <strong>' + (yt["2016"]?.mean_pm25 ?? "--") + ' µg/m³</strong> (2016).</li>';
     }
 
-    // ---------------- Conditions card (AQI and weather) ----------------
     function renderConditions(state) {
       const sc = state.scene;
       if (!sc) return;
-      const $ = id => document.getElementById(id);
-
       const aqi = aqiFromPm25(sc.avgPm25);
       const st = aqiStyle(aqi);
-      const num = $("aqiNumber");
+      const num = byId("aqiNumber");
       num.textContent = aqi;
       num.style.background = st.bg;
       num.style.color = st.fg;
-      $("aqiBand").textContent = st.label;
+      byId("aqiBand").textContent = st.label;
 
-      $("condPm").textContent = sc.avgPm25.toFixed(1);
-      $("condTemp").textContent = Number.isFinite(sc.temp) ? sc.temp.toFixed(0) + " °C" : "--";
-      $("condWind").innerHTML = sc.wind.toFixed(1) + " <small>m/s</small>";
-      $("condHum").textContent = Number.isFinite(sc.humidity) ? sc.humidity.toFixed(0) + " %" : "--";
+      byId("condPm").textContent = sc.avgPm25.toFixed(1);
+      byId("condTemp").textContent = Number.isFinite(sc.temp) ? sc.temp.toFixed(0) + " °C" : "--";
+      byId("condWind").innerHTML = sc.wind.toFixed(1) + " <small>m/s</small>";
+      byId("condHum").textContent = Number.isFinite(sc.humidity) ? sc.humidity.toFixed(0) + " %" : "--";
     }
 
     function renderDecisionViews() {
