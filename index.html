@@ -906,8 +906,8 @@
             <li><strong>Owner &amp; timing:</strong> Head of Environmental Compliance &amp; Field Operations approves dispatch by 07:30 CST. A person makes the final decision.</li>
             <li><strong>Thresholds:</strong> <code>75 µg/m³</code> primary action threshold; <code>150 µg/m³</code> severe; <code>&lt;1.5 m/s</code> calm-wind inversion trap; <code>&gt;=3.0 m/s</code> dispersion wind.</li>
             <li><strong>Live rule:</strong> Effective PM2.5 <code>&gt;=75</code> (or <code>55–74.9</code> with wind <code>&lt;1.5 m/s</code>) = Level 2 eligible; <code>35–74.9</code> with dispersion = Level 1 Advisory; <code>&lt;35</code> = Normal.</li>
-            <li><strong>Rehearsal &amp; notes:</strong> <code>override_live_pm25</code> overrides live PM2.5 per row; <code>override_teams_available</code> overrides the 4-team cap; keywords (<em>school, sports, hospital, clinic, roadworks, event</em>) add +15 bonus.</li>
-            <li><strong>Scarce teams &amp; tie-break:</strong> Rank Level 2 by <code>Composite Score = (PM2.5 × weight) + hist &gt;75% + note bonus</code>. Tie-break: sensitive sites &rarr; weight &rarr; hist &gt;75% &rarr; alphabetical.</li>
+            <li><strong>Rehearsal &amp; notes:</strong> <code>override_live_pm25</code> overrides live PM2.5 per row; <code>override_teams_available</code> overrides the 4-team cap; keywords (<em>school, sports, hospital, clinic, roadworks, event</em>) add +15 bonus; notes containing <em>force dispatch</em> or <em>manual dispatch</em> assign a team to that station first.</li>
+            <li><strong>Scarce teams &amp; tie-break:</strong> Allocate manual overrides first, then rank remaining Level 2 by <code>Composite Score = (PM2.5 × weight) + hist &gt;75% + note bonus</code>. Tie-break: sensitive sites &rarr; weight &rarr; hist &gt;75% &rarr; alphabetical.</li>
             <li><strong>Out of scope:</strong> Indoor HVAC, hazmat spills, factory fines, medical advice, and multi-month budgeting escalate to Municipal Emergency Management.</li>
           </ol>
         </div>
@@ -938,10 +938,10 @@
 
     const DECISION_POLICY_TEXT = `
 1. Owner & Timing: Head of Environmental Compliance & Field Operations approves daily dispatch by 07:30 CST. Human makes final decision.
-2. Thresholds: PM2.5 >= 75 ug/m3 (Action threshold); >= 150 ug/m3 (Severe); Calm wind < 1.5 m/s (Inversion trap); Dispersion wind >= 3.0 m/s. Levels: Level 2 Dispatch Team & Restrict (or Waitlisted), Level 1 Public Advisory, Normal Operations.
+2. Thresholds: PM2.5 >= 75 ug/m3 (Action threshold); >= 150 ug/m3 (Severe); Calm wind < 1.5 m/s (Inversion trap); Dispersion wind >= 3.0 m/s. Levels: Level 2 Dispatch Team & Restrict (or Level 2 Manual Dispatch via note, or Waitlisted), Level 1 Public Advisory, Normal Operations.
 3. Live Source Rule: Effective PM2.5 >= 75 -> Level 2 eligible. Effective PM2.5 55 to <75 AND live wind < 1.5 m/s -> upgraded to Level 2 eligible (calm-wind inversion). Effective PM2.5 35 to <75 with wind >= 1.5 m/s (or 55 to <75 with wind >= 3.0 m/s) -> Level 1 Advisory. < 35 -> Normal.
-4. Rehearsal & Notes: Non-empty override_live_pm25 replaces live PM2.5 for that row [REHEARSAL]. First non-empty numeric override_teams_available replaces default 4 teams [REHEARSAL FLEET]. Notes containing school, sports, hospital, clinic, roadworks, or event add +15 priority bonus.
-5. Limited Resource & Tie-Break: Default 4 mobile teams per shift. Rank Level 2 eligible stations descending by Composite Risk Score = (effective_pm25 * priority_weight) + historical_exceed_75_pct + note_bonus. Allocate teams top-down; excess become Level 2 Waitlisted. Tie-break: (1) sensitive_sites, (2) priority_weight, (3) historical exceed_75_pct, (4) alphabetical station_id.
+4. Rehearsal & Notes: Non-empty override_live_pm25 replaces live PM2.5 for that row [REHEARSAL]. First non-empty numeric override_teams_available replaces default 4 teams [REHEARSAL FLEET]. Notes containing school, sports, hospital, clinic, roadworks, or event add +15 priority bonus. Notes containing "force dispatch" or "manual dispatch" override score ranking and assign a team to that station first, subject to available fleet capacity.
+5. Limited Resource & Tie-Break: Default 4 mobile teams per shift. Allocate manual dispatch note overrides first (ranked by score if multiple), then rank remaining Level 2 eligible stations descending by Composite Risk Score = (effective_pm25 * priority_weight) + historical_exceed_75_pct + note_bonus. Allocate remaining teams top-down; excess become Level 2 Waitlisted. Tie-break: (1) sensitive_sites, (2) priority_weight, (3) historical exceed_75_pct, (4) alphabetical station_id.
 6. Out of Scope: Indoor HVAC/filtration, chemical/hazmat spills, regulatory factory fines, medical diagnosis, and multi-month budgeting -> refuse and redirect to Municipal Emergency Management Bureau / Industrial Safety Division.
 `.trim();
 
@@ -971,7 +971,7 @@
     };
 
     function levelKey(level) {
-      if (level === "Level 2 — Dispatch Team") return "dispatch";
+      if (level === "Level 2 — Dispatch Team" || level.startsWith("Level 2 — Manual Dispatch")) return "dispatch";
       if (level.startsWith("Level 2 — Waitlisted")) return "waitlist";
       if (level.startsWith("Level 1")) return "level1";
       return "normal";
@@ -1135,7 +1135,7 @@
       }
 
       let badgeClass = "b-norm";
-      if (r.final_level === "Level 2 — Dispatch Team") badgeClass = "b-l2";
+      if (levelKey(r.final_level) === "dispatch") badgeClass = "b-l2";
       else if (r.final_level.startsWith("Level 2 — Waitlisted")) badgeClass = "b-wait";
       else if (r.final_level.startsWith("Level 1")) badgeClass = "b-l1";
 
@@ -1307,7 +1307,7 @@
       } else {
         for (const r of filtered) {
           let badgeClass = "b-norm";
-          if (r.final_level === "Level 2 — Dispatch Team") badgeClass = "b-l2";
+          if (levelKey(r.final_level) === "dispatch") badgeClass = "b-l2";
           else if (r.final_level.startsWith("Level 2 — Waitlisted")) badgeClass = "b-wait";
           else if (r.final_level.startsWith("Level 1")) badgeClass = "b-l1";
 
@@ -1447,6 +1447,7 @@
         const histExceed75 = Number(hist.exceed_75_pct || 0);
 
         const noteLower = (row.notes || "").toLowerCase();
+        const isForcedDispatch = noteLower.includes("force dispatch") || noteLower.includes("manual dispatch");
         const noteMatched = priorityKeywords.some(k => noteLower.includes(k));
         const noteBonus = noteMatched ? 15 : 0;
 
@@ -1480,6 +1481,7 @@
           teams_required: teamsRequired,
           notes: row.notes || "",
           note_bonus: noteBonus,
+          is_forced_dispatch: isForcedDispatch,
           live_pm25: livePm25,
           live_wind_ms: liveWind,
           live_aq_time: liveAq.time || "N/A",
@@ -1492,31 +1494,51 @@
           hist_exceed_75_pct: histExceed75,
           hist_calm_mean: hist.calm_wind_mean_pm25 ?? null,
           composite_score: compositeScore,
-          eligible_level2: eligibleLevel2,
+          eligible_level2: eligibleLevel2 || isForcedDispatch,
           final_level: baseLevel,
           teams_allocated: 0,
           rule_reason: ruleReason
         };
       });
 
-      const level2Queue = records
-        .filter(r => r.eligible_level2)
-        .sort((a, b) => {
-          if (b.composite_score !== a.composite_score) return b.composite_score - a.composite_score;
-          if (b.sensitive_sites !== a.sensitive_sites) return b.sensitive_sites - a.sensitive_sites;
-          if (b.priority_weight !== a.priority_weight) return b.priority_weight - a.priority_weight;
-          if (b.hist_exceed_75_pct !== a.hist_exceed_75_pct) return b.hist_exceed_75_pct - a.hist_exceed_75_pct;
-          return a.station_id.localeCompare(b.station_id);
-        });
+      const byScoreAndTieBreak = (a, b) => {
+        if (b.composite_score !== a.composite_score) return b.composite_score - a.composite_score;
+        if (b.sensitive_sites !== a.sensitive_sites) return b.sensitive_sites - a.sensitive_sites;
+        if (b.priority_weight !== a.priority_weight) return b.priority_weight - a.priority_weight;
+        if (b.hist_exceed_75_pct !== a.hist_exceed_75_pct) return b.hist_exceed_75_pct - a.hist_exceed_75_pct;
+        return a.station_id.localeCompare(b.station_id);
+      };
 
       let teamsRemaining = fleetCapacity;
       const teamAssignments = [];
+
+      // Pass 1: Allocate manual/forced dispatch overrides from notes first
+      const forcedQueue = records.filter(r => r.is_forced_dispatch).sort(byScoreAndTieBreak);
+      for (const r of forcedQueue) {
+        if (teamsRemaining >= r.teams_required) {
+          r.final_level = "Level 2 — Manual Dispatch (Note)";
+          r.teams_allocated = r.teams_required;
+          r.rule_reason = 'Manual dispatch override via notes ("' + r.notes + '")';
+          teamsRemaining -= r.teams_required;
+          for (let t = 0; t < r.teams_allocated; t++) teamAssignments.push({ id: r.station_id, manual: true });
+        } else {
+          r.final_level = "Level 2 — Waitlisted (No Team)";
+          r.teams_allocated = 0;
+          r.rule_reason = 'Manual dispatch requested in notes, but fleet capacity exhausted';
+        }
+      }
+
+      // Pass 2: Allocate remaining teams to Level 2 eligible stations by Composite Risk Score
+      const level2Queue = records
+        .filter(r => r.eligible_level2 && !r.is_forced_dispatch)
+        .sort(byScoreAndTieBreak);
+
       for (const r of level2Queue) {
         if (teamsRemaining >= r.teams_required) {
           r.final_level = "Level 2 — Dispatch Team";
           r.teams_allocated = r.teams_required;
           teamsRemaining -= r.teams_required;
-          for (let t = 0; t < r.teams_allocated; t++) teamAssignments.push(r.station_id);
+          for (let t = 0; t < r.teams_allocated; t++) teamAssignments.push({ id: r.station_id, manual: false });
         } else {
           r.final_level = "Level 2 — Waitlisted (No Team)";
           r.teams_allocated = 0;
@@ -1557,9 +1579,10 @@
         html += '<span class="team-slot standby">0 teams available</span>';
       } else {
         for (let i = 0; i < state.fleetCapacity; i++) {
-          const st = state.teamAssignments[i];
-          if (st) {
-            html += '<button type="button" class="team-slot assigned" onclick="selectStation(\'' + escapeHtml(st) + '\', true)">Team ' + (i + 1) + ' &rarr; ' + escapeHtml(st) + '</button>';
+          const slot = state.teamAssignments[i];
+          if (slot) {
+            const tag = slot.manual ? " (Manual)" : "";
+            html += '<button type="button" class="team-slot assigned" onclick="selectStation(\'' + escapeHtml(slot.id) + '\', true)">Team ' + (i + 1) + ' &rarr; ' + escapeHtml(slot.id) + tag + '</button>';
           } else {
             html += '<span class="team-slot standby">Team ' + (i + 1) + ' &rarr; Standby</span>';
           }
@@ -1595,7 +1618,7 @@
       document.getElementById("statFleetSub").textContent =
         state.isFleetRehearsal ? "Overridden via override_teams_available" : "Default morning shift capacity (Rule 5)";
 
-      const dispatched = state.records.filter(r => r.final_level === "Level 2 — Dispatch Team").length;
+      const dispatched = state.records.filter(r => levelKey(r.final_level) === "dispatch").length;
       const waitlisted = state.records.filter(r => r.final_level.startsWith("Level 2 — Waitlisted")).length;
       const level1Count = state.records.filter(r => r.final_level.startsWith("Level 1")).length;
       document.getElementById("statL2").textContent = (dispatched + waitlisted) + " stations";
@@ -1830,7 +1853,7 @@
           "Rules you MUST obey:",
           "1. All policy calculations, scores, tie-breaks, and team allocations have ALREADY been computed in code and provided below. Never alter or invent numbers.",
           "2. Every number you state MUST cite its exact source and timestamp/period (e.g., 'Open-Meteo live at ...', 'Google Sheet', or 'UCI Historical Summary 2013–2017').",
-          "3. Mention any [REHEARSAL] overrides or operational notes clearly.",
+          "3. Mention any [REHEARSAL] overrides or manual dispatch note overrides clearly.",
           "4. If the question is out of scope under Rule 6 (indoor HVAC, chemical spills, factory fines, medical advice, multi-month budgeting) or cannot be answered from the provided JSON, honestly refuse and redirect per Rule 6.",
           "5. Keep answers concise, structured, and executive-ready. End with a reminder that a human makes the final decision."
         ].join("\n");
