@@ -3,6 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    (function () {
+      var t = "light";
+      try {
+        t = localStorage.getItem("theme") || (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      } catch (e) {
+        t = (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+    })();
+  </script>
   <title>Beijing Air-Quality Field Dispatch Decision Tool</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,13 +24,14 @@
 
   <style>
     :root {
-      --paper: #eef1f4;
+      --paper: #f1f4f6;
       --surface: #ffffff;
       --ink: #0f1c28;
       --ink-soft: #2b3d4c;
       --muted: #5b6d7e;
-      --line: #d6dfe6;
+      --line: #dfe6ec;
       --accent: #186291;
+      --radius: 14px;
 
       --l2: #b3261e;
       --wait: #d9730d;
@@ -30,6 +43,31 @@
       --amber-bg: #faefc6;  --amber-txt: #6e5207;
       --green-bg: #dcf0e2;  --green-txt: #1f5a37;
       --purple-bg: #ece4f7; --purple-txt: #5b2a96;
+
+      --surface-2: #f5f8fa;
+      --surface-3: #eef3f7;
+      --chip: #e6ecf0;
+      --chip-hover: #d6e0e7;
+      --pill: #eef2f5;
+      --pill-hover: #e1e8ed;
+      --input-line: #b9c6d0;
+      --select-bg: #e8f1f8;
+      --row-hover: #f6f9fb;
+      --th-bg: #f3f6f8;
+      --track: #e9eef2;
+      --notice-bg: #fff8e1;
+      --notice-line: #f1dea0;
+      --notice-txt: #5c4308;
+      --err-bg: #fdeceb;
+      --err-line: #f2b8b4;
+      --err-txt: #8a1c15;
+      --red-line: #eab3ae;
+      --accent-hover: #134e74;
+      --btn-bg: #186291;
+      --btn-hover: #134e74;
+      --grid: #e2e8ee;
+      --chart-track: #edf1f4;
+      --sb-bg: #0f1c28;
 
       --sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
@@ -44,111 +82,124 @@
     a { color: var(--accent); }
     :focus-visible { outline: 3px solid #f2a93b; outline-offset: 2px; }
 
-    /* ---------- Modern Header ---------- */
-    .site-header {
-      background: radial-gradient(circle at 82% 18%, rgba(44, 108, 158, 0.32), transparent 46%),
-                  linear-gradient(135deg, #0b1622 0%, #12263a 52%, #183650 100%);
+    /* ---------- Hero: dynamic scene sits behind the title ---------- */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: #0f1c28;
       color: #fff;
-      padding-top: 1.75rem;
+      min-height: clamp(340px, 38vw, 440px);
+      padding: 1.5rem 0 6.2rem;
+    }
+    .hero-scene {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(9, 18, 27, 0.80) 0%, rgba(9, 18, 27, 0.55) 40%, rgba(9, 18, 27, 0.08) 78%),
+        linear-gradient(0deg, rgba(9, 18, 27, 0.35) 0%, rgba(9, 18, 27, 0) 40%);
+      pointer-events: none;
+    }
+    .hero-inner {
       position: relative;
       z-index: 2;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 0 1rem;
     }
-    .header-inner { max-width: 1260px; margin: 0 auto; padding: 0 1rem; }
-    .header-top {
+    .crumbs {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 2rem;
-    }
-    .header-text { padding-bottom: 1.5rem; flex: 1; }
-    .eyebrow-pill {
-      display: inline-flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 0.45rem;
-      padding: 0.28rem 0.72rem;
+      font-size: 0.8rem;
+      color: #cfdde9;
+      margin-bottom: 1.6rem;
+    }
+    .crumbs .sep { opacity: 0.55; }
+    .crumb-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-left: 0.4rem;
+      padding: 0.2rem 0.6rem;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.09);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      font-size: 0.72rem;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       font-weight: 600;
-      letter-spacing: 0.06em;
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
-      color: #cfe0ee;
-      margin-bottom: 0.75rem;
       backdrop-filter: blur(6px);
     }
-    .eyebrow-dot {
+    .live-beacon {
+      display: inline-block;
       width: 7px;
       height: 7px;
       border-radius: 50%;
       background: #4ade80;
-      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.22);
+      animation: pulseLive 2s ease-in-out infinite;
     }
-    .site-header h1 {
+    .hero h1 {
       font-weight: 700;
-      font-size: clamp(1.7rem, 3.3vw, 2.4rem);
-      letter-spacing: -0.025em;
-      line-height: 1.12;
-      margin: 0 0 0.65rem;
-      max-width: 22ch;
-      background: linear-gradient(180deg, #ffffff 0%, #d8e5f0 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
+      font-size: clamp(2rem, 4.4vw, 3.3rem);
+      letter-spacing: -0.03em;
+      line-height: 1.06;
+      margin: 0 0 0.8rem;
+      max-width: 17ch;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
     }
-    .site-header .subtitle {
+    .hero .subtitle {
       margin: 0;
-      color: #b7cad9;
-      font-size: 0.94rem;
-      max-width: 56ch;
-      font-weight: 400;
+      color: #d3e0eb;
+      font-size: 1rem;
+      max-width: 52ch;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35);
     }
-    .art-wrap {
-      flex: 0 0 auto;
-      width: min(410px, 40%);
-      margin-bottom: 1.4rem;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 14px;
-      padding: 0.55rem;
-      backdrop-filter: blur(8px);
-      box-shadow: 0 14px 32px rgba(5, 12, 20, 0.35);
-    }
-    .header-art { width: 100%; height: auto; display: block; border-radius: 9px; }
     .scene-caption {
-      margin-top: 0.45rem;
-      padding: 0 0.25rem;
-      font-size: 0.76rem;
-      color: #c2d4e2;
-      line-height: 1.35;
+      display: inline-block;
+      margin-top: 1.3rem;
+      padding: 0.42rem 0.85rem;
+      font-size: 0.8rem;
+      color: #eaf2f8;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      max-width: 100%;
     }
 
     /* Weather animations */
     .scene rect, .scene circle, .scene g, .scene polygon { transition: opacity 0.8s ease, fill 0.8s ease; }
-    .rain-drop { animation: rainfall 0.85s linear infinite; }
-    .snow-flake { animation: snowfall 5s linear infinite; }
-    .wind-streak { animation: windstreak 2.2s linear infinite; }
-    .cloud { animation: drift 14s ease-in-out infinite alternate; }
-    .cloud-slow { animation-duration: 20s; }
+    .rain-drop { animation: rainfall 0.9s linear infinite; }
+    .snow-flake { animation: snowfall 6s linear infinite; }
+    .wind-streak { animation: windstreak 2.6s linear infinite; }
+    .cloud { animation: drift 16s ease-in-out infinite alternate; }
+    .cloud-slow { animation-duration: 24s; }
     .bolt { animation: flash 5s linear infinite; }
     @keyframes rainfall {
-      0% { transform: translate(0, -12px); opacity: 0; }
-      15% { opacity: 0.85; }
-      100% { transform: translate(-9px, 150px); opacity: 0; }
+      0% { transform: translate(0, -20px); opacity: 0; }
+      12% { opacity: 0.85; }
+      100% { transform: translate(-26px, 460px); opacity: 0; }
     }
     @keyframes snowfall {
-      0% { transform: translate(0, -10px); opacity: 0; }
-      15% { opacity: 0.95; }
-      50% { transform: translate(8px, 70px); }
-      100% { transform: translate(-6px, 150px); opacity: 0; }
+      0% { transform: translate(0, -16px); opacity: 0; }
+      12% { opacity: 0.95; }
+      50% { transform: translate(18px, 220px); }
+      100% { transform: translate(-14px, 450px); opacity: 0; }
     }
     @keyframes windstreak {
-      0% { transform: translateX(-60px); opacity: 0; }
+      0% { transform: translateX(-140px); opacity: 0; }
       20% { opacity: 0.55; }
-      100% { transform: translateX(470px); opacity: 0; }
+      100% { transform: translateX(1340px); opacity: 0; }
     }
-    @keyframes drift { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
+    @keyframes drift { from { transform: translateX(-26px); } to { transform: translateX(26px); } }
     @keyframes flash { 0%, 86%, 100% { opacity: 0; } 88%, 92% { opacity: 0.95; } 90% { opacity: 0.25; } }
     @keyframes pulseLive {
       0%, 100% { transform: scale(1); opacity: 1; }
@@ -158,27 +209,134 @@
       .rain-drop, .snow-flake, .wind-streak, .cloud, .bolt, .live-beacon { animation: none !important; }
     }
 
+    /* ---------- Conditions card (IQAir-style) ---------- */
+    .conditions-wrap {
+      max-width: 1260px;
+      margin: -4.6rem auto 0;
+      padding: 0 1rem;
+      position: relative;
+      z-index: 3;
+    }
+    .conditions {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 1.3rem 1.5rem 1.1rem;
+      box-shadow: 0 18px 40px rgba(11, 22, 34, 0.14);
+    }
+    .cond-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1.2rem 2.2rem;
+    }
+    .aqi-block { display: flex; align-items: center; gap: 1rem; }
+    .aqi-number {
+      min-width: 98px;
+      padding: 0.55rem 0.9rem;
+      border-radius: 16px;
+      font-size: 2.9rem;
+      line-height: 1;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      text-align: center;
+      background: var(--chip);
+      color: var(--ink);
+      transition: background 0.4s ease;
+    }
+    .aqi-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .aqi-band { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.01em; }
+    .cond-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem 0;
+      flex: 1;
+      min-width: 280px;
+    }
+    .metric {
+      flex: 1 1 130px;
+      padding: 0.2rem 1.1rem;
+      border-left: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+    }
+    .m-label { font-size: 0.74rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .m-val { font-size: 1.3rem; font-weight: 600; letter-spacing: -0.01em; }
+    .m-val small { font-size: 0.78rem; font-weight: 500; color: var(--muted); }
+    .cond-note {
+      margin-top: 0.8rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .hourly-head {
+      margin-top: 0.95rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--line);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+    .hourly {
+      display: flex;
+      gap: 0.35rem;
+      overflow-x: auto;
+      padding: 0.6rem 0 0.35rem;
+      scrollbar-width: thin;
+    }
+    .hr {
+      flex: 0 0 auto;
+      width: 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.5rem 0.2rem;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      color: var(--ink-soft);
+    }
+    .hr:first-child { background: var(--surface-3); }
+    .hr-time { font-weight: 600; color: var(--ink); }
+    .hr-day { font-size: 0.66rem; color: var(--muted); margin-top: -0.25rem; }
+    .hr-aqi {
+      min-width: 38px;
+      padding: 0.18rem 0.4rem;
+      border-radius: 8px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .hr-ico { font-size: 1.15rem; line-height: 1.2; }
+
+    .aqi-chip {
+      display: inline-block;
+      padding: 0.1rem 0.45rem;
+      border-radius: 7px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-left: 0.25rem;
+      white-space: nowrap;
+    }
+
+    /* ---------- Status tiles ---------- */
     .status-strip {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
-      gap: 0.9rem;
-      margin-top: 0.25rem;
-      margin-bottom: -2.85rem;
-      position: relative;
+      gap: 0.85rem;
+      margin-top: 0.9rem;
     }
     .status-item {
-      background: #fff;
+      background: var(--surface);
       color: var(--ink);
-      border-radius: 10px;
-      border: 1px solid rgba(15, 28, 40, 0.08);
+      border-radius: 12px;
+      border: 1px solid var(--line);
       border-top: 4px solid var(--accent);
-      padding: 0.95rem 1.15rem 1rem;
-      box-shadow: 0 12px 28px rgba(11, 22, 34, 0.16);
+      padding: 0.85rem 1.1rem 0.95rem;
+      box-shadow: 0 4px 14px rgba(11, 22, 34, 0.06);
       transition: transform 0.18s ease, border-top-color 0.3s ease;
     }
     .status-item:hover { transform: translateY(-2px); }
     .stat-label {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       color: var(--muted);
       font-weight: 600;
       text-transform: uppercase;
@@ -187,40 +345,32 @@
       align-items: center;
       gap: 0.4rem;
     }
-    .live-beacon {
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #22c55e;
-      animation: pulseLive 2s ease-in-out infinite;
-    }
-    .stat-value { font-size: 1.48rem; font-weight: 700; margin-top: 0.2rem; letter-spacing: -0.01em; }
+    .stat-value { font-size: 1.4rem; font-weight: 700; margin-top: 0.2rem; letter-spacing: -0.01em; }
     .stat-sub { font-size: 0.79rem; color: var(--muted); margin-top: 0.15rem; }
 
     /* ---------- Layout ---------- */
     .container {
       max-width: 1260px;
-      margin: 4.35rem auto 1.25rem;
+      margin: 1.1rem auto 1.25rem;
       padding: 0 1rem 2rem;
     }
     .notice-bar {
-      background: #fff8e1;
-      border: 1px solid #f1deA0;
+      background: var(--notice-bg);
+      border: 1px solid var(--notice-line);
       border-left: 4px solid #d9a21b;
-      color: #5c4308;
+      color: var(--notice-txt);
       padding: 0.75rem 1rem;
-      border-radius: 6px;
+      border-radius: 10px;
       font-size: 0.87rem;
       margin-bottom: 1rem;
     }
     .panel {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 1.15rem 1.3rem;
+      border-radius: var(--radius);
+      padding: 1.2rem 1.35rem;
       margin-bottom: 1rem;
-      box-shadow: 0 1px 3px rgba(15, 28, 40, 0.04);
+      box-shadow: 0 2px 8px rgba(15, 28, 40, 0.04);
     }
     .panel-head-row {
       display: flex;
@@ -231,8 +381,9 @@
     }
     .panel h2 {
       margin: 0 0 0.2rem;
-      font-weight: 600;
-      font-size: 1.12rem;
+      font-weight: 700;
+      font-size: 1.2rem;
+      letter-spacing: -0.01em;
       color: var(--ink);
     }
     .panel .panel-sub { margin: 0 0 0.85rem; color: var(--muted); font-size: 0.86rem; }
@@ -242,42 +393,43 @@
     .qa-box input {
       flex: 1;
       min-width: 240px;
-      padding: 0.72rem 0.95rem;
-      border: 1px solid #b9c6d0;
-      border-radius: 7px;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--input-line);
+      border-radius: 10px;
       font: inherit;
       font-size: 0.96rem;
     }
     button {
       font-family: var(--sans);
-      background: var(--accent);
+      background: var(--btn-bg);
       color: #fff;
       border: none;
-      border-radius: 7px;
+      border-radius: 10px;
       padding: 0.7rem 1.2rem;
       font-size: 0.92rem;
       font-weight: 600;
       cursor: pointer;
     }
-    button:hover { background: #134e74; }
+    button:hover { background: var(--btn-hover); }
     button:disabled { opacity: 0.6; cursor: wait; }
     button.secondary {
-      background: #e6ecf0;
+      background: var(--chip);
       color: var(--ink);
       font-weight: 500;
       font-size: 0.81rem;
-      padding: 0.42rem 0.75rem;
+      padding: 0.42rem 0.8rem;
+      border-radius: 999px;
     }
-    button.secondary:hover { background: #d6e0e7; }
+    button.secondary:hover { background: var(--chip-hover); }
     button.approve-btn { background: #1f6e4a; }
     button.approve-btn:hover { background: #18573a; }
     .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.7rem; }
 
     .ai-output-wrap {
       margin-top: 1rem;
-      background: #f5f8fa;
+      background: var(--surface-2);
       border-left: 4px solid var(--accent);
-      border-radius: 0 7px 7px 0;
+      border-radius: 0 10px 10px 0;
       padding: 0.85rem 1.15rem 1rem;
     }
     .ai-output-bar {
@@ -287,7 +439,7 @@
       gap: 0.5rem;
       margin-bottom: 0.5rem;
       padding-bottom: 0.45rem;
-      border-bottom: 1px solid #dce5ec;
+      border-bottom: 1px solid var(--line);
     }
     .ai-output-title {
       font-size: 0.78rem;
@@ -321,7 +473,7 @@
     }
     #map {
       height: 365px;
-      border-radius: 6px;
+      border-radius: 12px;
       border: 1px solid var(--line);
       z-index: 0;
     }
@@ -333,9 +485,9 @@
       .side-col { position: static; order: -1; }
     }
     .map-legend {
-      background: rgba(255,255,255,0.95);
+      background: var(--surface);
       padding: 0.48rem 0.68rem;
-      border-radius: 5px;
+      border-radius: 8px;
       border: 1px solid var(--line);
       font-size: 0.74rem;
       line-height: 1.55;
@@ -360,9 +512,9 @@
       align-items: center;
       gap: 0.45rem;
       padding: 0.65rem 0.8rem;
-      background: #f5f8fa;
+      background: var(--surface-2);
       border: 1px solid var(--line);
-      border-radius: 6px;
+      border-radius: 10px;
       margin-bottom: 0.85rem;
       font-size: 0.8rem;
     }
@@ -377,14 +529,14 @@
     .team-slot.assigned {
       background: var(--red-bg);
       color: var(--red-txt);
-      border-color: #eab3ae;
+      border-color: var(--red-line);
       cursor: pointer;
     }
-    .team-slot.assigned:hover { filter: brightness(0.95); }
+    .team-slot.assigned:hover { filter: brightness(0.95); background: var(--red-bg); }
     .team-slot.standby {
-      background: #fff;
+      background: var(--surface);
       color: var(--muted);
-      border: 1px dashed #b9c6d0;
+      border: 1px dashed var(--input-line);
     }
 
     /* ---------- Filter Bar ---------- */
@@ -398,28 +550,28 @@
     }
     .filter-pills { display: flex; flex-wrap: wrap; gap: 0.35rem; }
     .pill-btn {
-      background: #eef2f5;
+      background: var(--pill);
       color: var(--ink-soft);
       border: 1px solid var(--line);
       border-radius: 999px;
-      padding: 0.3rem 0.72rem;
+      padding: 0.32rem 0.8rem;
       font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
     }
-    .pill-btn:hover { background: #e1e8ed; }
+    .pill-btn:hover { background: var(--pill-hover); }
     .pill-btn.active {
       background: var(--ink);
       color: #fff;
       border-color: var(--ink);
     }
     .search-box {
-      padding: 0.36rem 0.65rem;
-      border: 1px solid #b9c6d0;
-      border-radius: 6px;
+      padding: 0.4rem 0.75rem;
+      border: 1px solid var(--input-line);
+      border-radius: 999px;
       font: inherit;
       font-size: 0.82rem;
-      min-width: 185px;
+      min-width: 195px;
     }
 
     /* ---------- Selected Station Breakdown Card ---------- */
@@ -433,9 +585,9 @@
     .detail-title { font-size: 1.05rem; font-weight: 700; color: var(--ink); }
     .detail-sub { font-size: 0.8rem; color: var(--muted); }
     .formula-box {
-      background: #f5f8fa;
+      background: var(--surface-2);
       border: 1px solid var(--line);
-      border-radius: 6px;
+      border-radius: 10px;
       padding: 0.55rem 0.75rem;
       font-size: 0.79rem;
       margin-bottom: 0.75rem;
@@ -457,7 +609,7 @@
     }
     .bar-track {
       height: 10px;
-      background: #e9eef2;
+      background: var(--track);
       border-radius: 999px;
       overflow: hidden;
       position: relative;
@@ -479,9 +631,9 @@
     .signoff-bar {
       margin-top: 0.9rem;
       padding: 0.75rem 0.9rem;
-      background: #f5f8fa;
+      background: var(--surface-2);
       border: 1px solid var(--line);
-      border-radius: 6px;
+      border-radius: 10px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -495,9 +647,9 @@
       gap: 0.45rem;
     }
     .signoff-controls input {
-      padding: 0.38rem 0.65rem;
-      border: 1px solid #b9c6d0;
-      border-radius: 6px;
+      padding: 0.4rem 0.75rem;
+      border: 1px solid var(--input-line);
+      border-radius: 999px;
       font: inherit;
       font-size: 0.82rem;
       min-width: 190px;
@@ -526,22 +678,30 @@
     }
     .chart-legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
     .chart-row { cursor: pointer; }
-    .chart-row:hover rect.row-bg { fill: #f4f7fa; }
-    .chart-row.active rect.row-bg { fill: #e8f1f8; }
+    .chart-row:hover rect.row-bg { fill: var(--row-hover); }
+    .chart-row.active rect.row-bg { fill: var(--select-bg); }
 
     /* ---------- Table ---------- */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
     th, td {
       text-align: left;
-      padding: 0.55rem 0.6rem;
+      padding: 0.6rem 0.6rem;
       border-bottom: 1px solid var(--line);
       vertical-align: top;
     }
-    th { background: #f3f6f8; color: var(--ink-soft); font-weight: 600; white-space: nowrap; }
+    th {
+      background: var(--th-bg);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
     tbody tr[data-station] { cursor: pointer; }
-    tbody tr[data-station]:hover { background: #f6f9fb; }
-    tbody tr.active { background: #e8f1f8; box-shadow: inset 4px 0 0 var(--accent); }
+    tbody tr[data-station]:hover { background: var(--row-hover); }
+    tbody tr.active { background: var(--select-bg); box-shadow: inset 4px 0 0 var(--accent); }
     .badge {
       display: inline-block;
       padding: 0.18rem 0.55rem;
@@ -560,14 +720,14 @@
     details.policy-drawer {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 0.9rem 1.25rem;
+      border-radius: var(--radius);
+      padding: 0.95rem 1.3rem;
       margin-bottom: 1rem;
     }
     details.policy-drawer summary {
       cursor: pointer;
-      font-weight: 600;
-      font-size: 0.97rem;
+      font-weight: 700;
+      font-size: 0.98rem;
       color: var(--ink);
       list-style: none;
       display: flex;
@@ -594,9 +754,9 @@
       .drawer-grid { grid-template-columns: 1fr; }
     }
     .drawer-card {
-      background: #f8fafb;
+      background: var(--surface-2);
       border: 1px solid var(--line);
-      border-radius: 6px;
+      border-radius: 10px;
       padding: 0.85rem 1rem;
       font-size: 0.84rem;
     }
@@ -605,11 +765,11 @@
     .drawer-card li { margin-bottom: 0.38rem; }
 
     .error-box {
-      background: #fdeceb;
-      border: 1px solid #f2b8b4;
-      color: #8a1c15;
+      background: var(--err-bg);
+      border: 1px solid var(--err-line);
+      color: var(--err-txt);
       padding: 0.85rem 1rem;
-      border-radius: 6px;
+      border-radius: 10px;
       margin-bottom: 1rem;
     }
     .provenance { font-size: 0.79rem; color: var(--muted); margin-top: 0.7rem; }
@@ -623,17 +783,270 @@
     }
 
     @media (max-width: 760px) {
-      .art-wrap { display: none; }
+      .hero { padding-bottom: 5.4rem; }
+      .hero-scrim {
+        background: linear-gradient(0deg, rgba(9, 18, 27, 0.6) 0%, rgba(9, 18, 27, 0.55) 100%);
+      }
+      .metric { border-left: none; padding-left: 0; }
+      .aqi-number { font-size: 2.3rem; min-width: 82px; }
       #map { height: 300px; }
+    }
+
+
+    /* ===================== Theme: dark mode ===================== */
+    :root { color-scheme: light; --sb-w: 252px; }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #0b131a;
+      --surface: #131e28;
+      --surface-2: #1a2733;
+      --surface-3: #213140;
+      --line: #2a3b4b;
+      --ink: #e8eef3;
+      --ink-soft: #c4d1dc;
+      --muted: #94a6b6;
+      --accent: #6db6e8;
+      --accent-hover: #8cc7ef;
+      --btn-bg: #2b7bb0;
+      --btn-hover: #3589c2;
+      --chip: #243442;
+      --chip-hover: #2e4152;
+      --pill: #1f2d3a;
+      --pill-hover: #2a3b4b;
+      --input-line: #3b4f61;
+      --select-bg: #1d3347;
+      --row-hover: #182533;
+      --th-bg: #172430;
+      --track: #26384a;
+      --notice-bg: #3a3012;
+      --notice-line: #6b5a1f;
+      --notice-txt: #f1dfa6;
+      --err-bg: #3e1d1b;
+      --err-line: #7a3732;
+      --err-txt: #ffb4ac;
+      --red-bg: #4a1f1c;    --red-txt: #ffb4ac;  --red-line: #7a3732;
+      --orange-bg: #4a2b0f; --orange-txt: #ffc58a;
+      --amber-bg: #46390e;  --amber-txt: #f2d57a;
+      --green-bg: #12382a;  --green-txt: #8fe0b4;
+      --purple-bg: #35224f; --purple-txt: #d3b8ff;
+      --grid: #2a3b4b;
+      --chart-track: #1f2d3a;
+      --topbar-bg: rgba(15, 25, 34, 0.92);
+      --sim-bg: #3d3112;
+      --sim-line: #7a6320;
+      --sim-txt: #f6dc8c;
+      --paper-sim: #14120b;
+    }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    input, select, textarea { background: var(--surface); color: var(--ink); }
+    [id^="sec-"] { scroll-margin-top: 5.6rem; }
+    body { transition: background 0.25s ease, color 0.25s ease; }
+
+    /* Leaflet in dark mode */
+    .leaflet-container { background: var(--surface-3); }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip, .leaflet-control-layers {
+      background: var(--surface); color: var(--ink);
+    }
+    html[data-theme="dark"] #map .leaflet-tile-pane {
+      filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88) saturate(0.55);
+    }
+    html[data-theme="dark"] .leaflet-control-attribution {
+      background: rgba(19, 30, 40, 0.85) !important; color: var(--muted);
+    }
+    html[data-theme="dark"] .leaflet-control-attribution a { color: var(--accent); }
+
+    /* ===================== Sidebar ===================== */
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: var(--sb-w);
+      background: var(--sb-bg, #0f1c28);
+      color: #c4d3df;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      transition: width 0.25s ease, transform 0.25s ease;
+      border-right: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    body.sb-collapsed { --sb-w: 72px; }
+    .app-main { margin-left: var(--sb-w); transition: margin-left 0.25s ease; min-width: 0; }
+    .sb-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 0.5rem; padding: 1rem 0.9rem 0.8rem;
+    }
+    .sb-brand { display: flex; align-items: center; gap: 0.7rem; overflow: hidden; white-space: nowrap; }
+    .sb-logo {
+      flex: 0 0 38px; height: 38px; border-radius: 11px;
+      background: rgba(255, 255, 255, 0.1); display: grid; place-items: center; color: #fff;
+    }
+    .sb-title { font-weight: 700; font-size: 0.95rem; line-height: 1.15; color: #fff; }
+    .sb-title small { display: block; font-weight: 500; font-size: 0.72rem; color: #8fa6b8; letter-spacing: 0.04em; }
+    .sb-collapse {
+      background: rgba(255, 255, 255, 0.08); color: #c4d3df; border-radius: 9px;
+      padding: 0; width: 34px; height: 34px; flex: 0 0 34px; display: grid; place-items: center;
+    }
+    .sb-collapse:hover { background: rgba(255, 255, 255, 0.16); }
+    .sb-collapse svg { transition: transform 0.25s ease; }
+    .sb-nav { padding: 0.3rem 0.6rem; display: flex; flex-direction: column; gap: 0.15rem; overflow-y: auto; flex: 1; }
+    .sb-section-label {
+      font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em;
+      color: #6f8799; padding: 0.8rem 0.7rem 0.3rem;
+    }
+    .sb-link {
+      display: flex; align-items: center; gap: 0.8rem; padding: 0.62rem 0.7rem;
+      border-radius: 10px; color: #c4d3df; text-decoration: none;
+      font-size: 0.9rem; font-weight: 500; position: relative;
+    }
+    .sb-link:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+    .sb-link.active { background: rgba(255, 255, 255, 0.13); color: #fff; }
+    .sb-link.active::before {
+      content: ""; position: absolute; left: -0.6rem; top: 0.55rem; bottom: 0.55rem;
+      width: 4px; border-radius: 0 4px 4px 0; background: #6db6e8;
+    }
+    .sb-ico, .icon-btn svg, .sb-collapse svg {
+      stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .sb-ico { flex: 0 0 22px; width: 22px; height: 22px; }
+    .sb-collapse svg { width: 18px; height: 18px; }
+    .sb-label { flex: 1; white-space: nowrap; overflow: hidden; }
+    .sb-badge {
+      min-width: 22px; padding: 0.05rem 0.45rem; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 700; background: rgba(255, 255, 255, 0.16); color: #fff; text-align: center;
+    }
+    .sb-badge.alert { background: #c83a31; }
+    .sb-badge.sim { background: #e3b52a; color: #14212c; }
+    .sb-badge:empty { display: none; }
+    .sb-foot { padding: 0.8rem 1rem 1rem; font-size: 0.72rem; color: #6f8799; }
+    .sb-backdrop { display: none; }
+    .only-mobile { display: none !important; }
+
+    @media (min-width: 901px) {
+      body.sb-collapsed .sb-label, body.sb-collapsed .sb-title,
+      body.sb-collapsed .sb-foot, body.sb-collapsed .sb-section-label { display: none; }
+      body.sb-collapsed .sb-head { flex-direction: column; padding-top: 0.9rem; }
+      body.sb-collapsed .sb-link { justify-content: center; padding: 0.7rem; }
+      body.sb-collapsed .sb-badge { position: absolute; top: 2px; right: 4px; min-width: 16px; font-size: 0.62rem; padding: 0 0.3rem; }
+      body.sb-collapsed .sb-collapse svg { transform: rotate(180deg); }
+    }
+    @media (max-width: 900px) {
+      .app-main { margin-left: 0 !important; }
+      .sidebar { width: 264px; transform: translateX(-104%); }
+      body.sb-open .sidebar { transform: none; box-shadow: 0 0 40px rgba(0, 0, 0, 0.45); }
+      body.sb-open .sb-backdrop { display: block; position: fixed; inset: 0; background: rgba(5, 12, 20, 0.55); z-index: 55; }
+      .only-mobile { display: grid !important; }
+    }
+
+    /* ===================== Top bar: shift summary + freshness ===================== */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--topbar-bg, rgba(255, 255, 255, 0.92));
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    :root { --topbar-bg: rgba(255, 255, 255, 0.92); }
+    .topbar-row { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem 0.8rem; padding: 0.55rem 1rem; }
+    .icon-btn {
+      background: var(--chip); color: var(--ink); width: 36px; height: 36px; padding: 0;
+      border-radius: 10px; display: grid; place-items: center; flex: 0 0 36px;
+    }
+    .icon-btn:hover { background: var(--chip-hover); }
+    .icon-btn svg { width: 19px; height: 19px; stroke-width: 1.9; }
+    .icon-btn.busy svg { animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    :root[data-theme="dark"] .ico-moon { display: none; }
+    :root:not([data-theme="dark"]) .ico-sun { display: none; }
+    .summary { flex: 1 1 280px; min-width: 0; display: flex; align-items: center; gap: 0.65rem; font-size: 0.9rem; line-height: 1.3; }
+    .summary-dot { flex: 0 0 11px; height: 11px; border-radius: 50%; background: #94a3b8; box-shadow: 0 0 0 4px rgba(148, 163, 184, 0.25); }
+    .summary-text strong { font-weight: 700; }
+    .summary-text .sum-muted { color: var(--muted); }
+    .fresh {
+      display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.3rem 0.75rem;
+      border-radius: 999px; font-size: 0.78rem; font-weight: 600; white-space: nowrap; border: 1px solid transparent;
+    }
+    .fresh .f-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .fresh.ok .f-dot { animation: pulseLive 2s ease-in-out infinite; }
+    .fresh.ok { background: var(--green-bg); color: var(--green-txt); }
+    .fresh.aging { background: var(--amber-bg); color: var(--amber-txt); }
+    .fresh.stale, .fresh.error { background: var(--red-bg); color: var(--red-txt); border-color: var(--red-line); }
+    .fresh.loading { background: var(--chip); color: var(--muted); }
+    .fresh-strip {
+      display: none; align-items: center; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap;
+      padding: 0.5rem 1rem; background: var(--red-bg); color: var(--red-txt);
+      border-top: 1px solid var(--red-line); font-size: 0.84rem; font-weight: 600;
+    }
+    .fresh-strip.aging { background: var(--amber-bg); color: var(--amber-txt); border-top-color: var(--sim-line); }
+    .sim-strip {
+      display: none; align-items: center; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap;
+      padding: 0.45rem 1rem; background: var(--sim-bg); border-top: 1px solid var(--sim-line);
+      color: var(--sim-txt); font-size: 0.82rem; font-weight: 600;
+    }
+    body.sim-mode .sim-strip { display: flex; }
+    body.sim-mode { background: var(--paper-sim); }
+    :root { --sim-bg: #fff4dc; --sim-line: #e8c26a; --sim-txt: #6b4a00; --paper-sim: #f6f1e6; }
+    .b-sim { background: var(--sim-bg); color: var(--sim-txt); border: 1px solid var(--sim-line); margin-left: 0.25rem; }
+
+    /* ===================== What-if simulator ===================== */
+    .sim-head-actions { display: flex; align-items: center; gap: 0.6rem; }
+    .sim-badge {
+      padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+      background: var(--chip); color: var(--muted);
+    }
+    .sim-badge.on { background: var(--sim-bg); color: var(--sim-txt); border: 1px solid var(--sim-line); }
+    button:disabled.secondary { cursor: not-allowed; }
+    .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem 1.5rem; margin: 0.5rem 0 1rem; }
+    .sim-ctl label.sim-label {
+      display: flex; justify-content: space-between; gap: 0.5rem;
+      font-size: 0.82rem; font-weight: 600; color: var(--ink-soft); margin-bottom: 0.35rem;
+    }
+    .sim-ctl label b { color: var(--ink); }
+    .sim-ctl input[type="range"] { width: 100%; accent-color: var(--accent); padding: 0; }
+    .sim-check { display: flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; font-weight: 600; color: var(--ink-soft); margin-bottom: 0.35rem; }
+    .sim-station-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .sim-station-row select, .sim-station-row input {
+      padding: 0.4rem 0.6rem; border: 1px solid var(--input-line); border-radius: 8px;
+      font: inherit; font-size: 0.82rem; min-width: 0;
+    }
+    .sim-station-row select { flex: 1 1 120px; }
+    .sim-station-row input { flex: 0 1 92px; width: 92px; }
+    .sim-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
+    .sim-chip {
+      display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.15rem 0.3rem 0.15rem 0.65rem;
+      background: var(--sim-bg); border: 1px solid var(--sim-line); color: var(--sim-txt);
+      border-radius: 999px; font-size: 0.76rem; font-weight: 600;
+    }
+    .sim-chip button { background: transparent; color: inherit; padding: 0 0.4rem; font-size: 1rem; line-height: 1.2; border-radius: 999px; }
+    .sim-chip button:hover { background: rgba(0, 0, 0, 0.12); }
+    .sim-result { border-top: 1px solid var(--line); padding-top: 0.9rem; }
+    .sim-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.7rem; margin-bottom: 0.9rem; }
+    .sim-kpi { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 0.55rem 0.8rem; }
+    .sim-kpi .k-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.04em; }
+    .sim-kpi .k-val { font-size: 1.05rem; font-weight: 700; }
+    .sim-kpi .k-val small { font-size: 0.78rem; font-weight: 500; color: var(--muted); }
+    .chg { font-weight: 700; white-space: nowrap; }
+    .chg.up { color: var(--red-txt); }
+    .chg.down { color: var(--green-txt); }
+    .signoff-bar.paused .signoff-controls { opacity: 0.55; }
+    .signoff-sim-note { width: 100%; font-size: 0.8rem; font-weight: 600; color: var(--sim-txt); }
+
+    @media print {
+      .sidebar, .sb-backdrop, .fresh-strip, .topbar-row > :not(.summary), #sec-sim { display: none !important; }
+      .app-main { margin-left: 0 !important; }
+      .topbar { position: static; background: #fff; border: none; }
+      .topbar-row { padding: 0.3rem 0; }
+      .sim-strip { display: none; }
+      body.sim-mode .sim-strip { display: flex !important; background: #fff; color: #000; border: 2px solid #000; }
     }
 
     @media print {
       body { background: #fff; color: #000; }
-      .site-header { background: #fff !important; color: #000 !important; padding-top: 0; border-bottom: 2px solid #000; }
-      .site-header h1 { background: none; -webkit-text-fill-color: #000; color: #000; font-size: 1.5rem; }
-      .site-header .subtitle, .eyebrow-pill { color: #333 !important; border-color: #999; }
-      .art-wrap, .qa-box, .chips, .filter-bar, .signoff-controls, .side-col, details.policy-drawer, button, .ai-output-actions { display: none !important; }
-      .status-strip { margin-bottom: 1rem; }
+      .hero { min-height: 0; padding: 0 0 0.6rem; background: #fff !important; color: #000 !important; border-bottom: 2px solid #000; }
+      .hero-scene, .hero-scrim, .crumbs, .scene-caption, .hourly-head, .hourly { display: none !important; }
+      .hero h1 { color: #000; text-shadow: none; font-size: 1.5rem; }
+      .hero .subtitle { color: #333; text-shadow: none; }
+      .conditions-wrap { margin-top: 0.5rem; }
+      .conditions { box-shadow: none; }
+      .qa-box, .chips, .filter-bar, .signoff-controls, .side-col, details.policy-drawer, button, .ai-output-actions { display: none !important; }
       .status-item { box-shadow: none; border: 1px solid #ccc; }
       .container { margin-top: 0.5rem; padding: 0; }
       .workspace { display: block; }
@@ -642,136 +1055,173 @@
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="header-inner">
-      <div class="header-top">
-        <div class="header-text">
-          <div class="eyebrow-pill">
-            <span class="eyebrow-dot"></span>
-            07:30 CST Shift Command &middot; Beijing Municipal Network
-          </div>
-          <h1>Beijing air quality and field dispatch</h1>
-          <p class="subtitle">Daily decision support for the Head of Environmental Compliance &amp; Field Operations—combining 412k+ historical records with live weather and station limits.</p>
-        </div>
-
-        <div class="art-wrap">
-          <svg id="headerArt" class="header-art" viewBox="0 0 430 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration of the Beijing skyline">
-            <defs>
-              <clipPath id="sceneClip"><rect width="430" height="200" rx="10"/></clipPath>
-              <linearGradient id="hazeGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop id="hazeStopA" offset="0" stop-color="#b8a98c" stop-opacity="0.3"/>
-                <stop id="hazeStopB" offset="1" stop-color="#b8a98c" stop-opacity="1"/>
-              </linearGradient>
-            </defs>
-            <g clip-path="url(#sceneClip)" class="scene">
-              <rect id="sceneSky" width="430" height="200" fill="#5d8fb8"/>
-
-              <g id="sceneStars" fill="#ffffff" opacity="0">
-                <circle cx="30" cy="22" r="1.2"/><circle cx="74" cy="46" r="1"/><circle cx="130" cy="18" r="1.3"/>
-                <circle cx="190" cy="40" r="1"/><circle cx="236" cy="16" r="1.2"/><circle cx="268" cy="52" r="1"/>
-                <circle cx="372" cy="24" r="1.3"/><circle cx="404" cy="58" r="1"/><circle cx="356" cy="70" r="1"/>
-                <circle cx="22" cy="80" r="1"/><circle cx="160" cy="64" r="1.1"/><circle cx="410" cy="16" r="1"/>
-              </g>
-
-              <g id="sceneSun" opacity="0">
-                <circle cx="318" cy="70" r="56" fill="#f0c25a" opacity="0.16"/>
-                <circle id="sunDisc" cx="318" cy="70" r="30" fill="#f0c25a"/>
-              </g>
-              <g id="sceneMoon" opacity="0">
-                <circle cx="318" cy="66" r="24" fill="#e3eaf0"/>
-                <circle cx="309" cy="60" r="4" fill="#c5d0da"/><circle cx="326" cy="74" r="5" fill="#c5d0da"/><circle cx="324" cy="56" r="2.5" fill="#c5d0da"/>
-              </g>
-
-              <g id="sceneClouds" fill="#eef3f7" opacity="0.9">
-                <g id="cloudA" class="cloud" opacity="0">
-                  <ellipse cx="90" cy="48" rx="34" ry="11"/><ellipse cx="112" cy="40" rx="22" ry="12"/><ellipse cx="70" cy="42" rx="18" ry="9"/>
-                </g>
-                <g id="cloudB" class="cloud cloud-slow" opacity="0">
-                  <ellipse cx="270" cy="34" rx="40" ry="12"/><ellipse cx="294" cy="26" rx="24" ry="12"/><ellipse cx="248" cy="28" rx="20" ry="9"/>
-                </g>
-                <g id="cloudC" class="cloud" opacity="0">
-                  <ellipse cx="380" cy="60" rx="38" ry="12"/><ellipse cx="400" cy="52" rx="22" ry="11"/><ellipse cx="354" cy="54" rx="18" ry="9"/>
-                  <ellipse cx="170" cy="70" rx="36" ry="11"/><ellipse cx="190" cy="62" rx="20" ry="10"/>
-                </g>
-              </g>
-
-              <g fill="#22384a">
-                <rect x="180" y="118" width="26" height="62"/>
-                <rect x="212" y="98" width="22" height="82"/>
-                <rect x="240" y="126" width="30" height="54"/>
-                <rect x="276" y="108" width="20" height="72"/>
-                <rect x="302" y="132" width="34" height="48"/>
-                <rect x="342" y="104" width="24" height="76"/>
-                <rect x="372" y="122" width="30" height="58"/>
-              </g>
-              <g fill="#2f4d63">
-                <rect x="196" y="136" width="30" height="44"/>
-                <rect x="262" y="90" width="26" height="90"/>
-                <rect x="322" y="118" width="28" height="62"/>
-                <rect x="388" y="100" width="26" height="80"/>
-              </g>
-              <g id="sceneWindows" fill="#f4d58d" opacity="0.3">
-                <rect x="268" y="100" width="4" height="4"/><rect x="278" y="100" width="4" height="4"/>
-                <rect x="268" y="114" width="4" height="4"/><rect x="278" y="128" width="4" height="4"/>
-                <rect x="394" y="112" width="4" height="4"/><rect x="404" y="126" width="4" height="4"/>
-                <rect x="328" y="130" width="4" height="4"/><rect x="338" y="144" width="4" height="4"/>
-                <rect x="202" y="148" width="4" height="4"/><rect x="212" y="160" width="4" height="4"/>
-              </g>
-              <g>
-                <line x1="104" y1="40" x2="104" y2="62" stroke="#6c8aa0" stroke-width="2"/>
-                <polygon points="80,76 128,76 118,62 90,62" fill="#4a6c85"/>
-                <polygon points="72,98 136,98 124,82 84,82" fill="#4a6c85"/>
-                <polygon points="62,122 146,122 130,104 78,104" fill="#4a6c85"/>
-                <polygon points="50,148 158,148 138,128 70,128" fill="#4a6c85"/>
-                <rect x="90" y="76" width="28" height="22" fill="#36556b"/>
-                <rect x="82" y="98" width="44" height="24" fill="#36556b"/>
-                <rect x="74" y="122" width="60" height="26" fill="#36556b"/>
-                <rect x="66" y="148" width="76" height="32" fill="#2a4357"/>
-                <rect x="96" y="156" width="16" height="24" fill="#1a2d3c"/>
-              </g>
-
-              <rect id="sceneHaze" width="430" height="200" fill="url(#hazeGrad)" opacity="0.05"/>
-              <g id="sceneFog" opacity="0">
-                <rect width="430" height="200" fill="#dfe6eb" opacity="0.45"/>
-                <rect y="110" width="430" height="40" fill="#eef2f5" opacity="0.5"/>
-              </g>
-
-              <g id="sceneRain"></g>
-              <g id="sceneSnow"></g>
-              <g id="sceneWind"></g>
-              <polygon id="sceneBolt" class="bolt" points="214,8 198,50 209,50 196,92 228,40 215,40 224,8" fill="#fff6c2" opacity="0"/>
-
-              <rect x="0" y="180" width="430" height="20" fill="#0d1820"/>
-            </g>
-          </svg>
-          <div class="scene-caption" id="sceneCaption">Loading live weather...</div>
-        </div>
+  <div class="sb-backdrop" id="sbBackdrop"></div>
+  <aside class="sidebar" id="sidebar" aria-label="Section navigation">
+    <div class="sb-head">
+      <div class="sb-brand">
+        <span class="sb-logo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h11a3 3 0 1 0-3-3"/><path d="M3 15h15a3 3 0 1 1-3 3"/><path d="M3 12h8"/></svg></span>
+        <span class="sb-title">Beijing Air<small>Field dispatch</small></span>
       </div>
+      <button type="button" class="sb-collapse" id="sbCollapse" aria-label="Collapse sidebar" aria-expanded="true" title="Collapse / expand sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    </div>
+    <nav class="sb-nav" id="sbNav">
+      <div class="sb-section-label">Overview</div>
+      <a class="sb-link" href="#sec-conditions" data-target="sec-conditions" title="Conditions"><svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/><circle cx="12" cy="16" r="1.2"/></svg><span class="sb-label">Conditions</span></a>
+      <a class="sb-link" href="#sec-assistant" data-target="sec-assistant" title="Assistant"><svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span class="sb-label">Assistant</span></a>
+      <div class="sb-section-label">Decisions</div>
+      <a class="sb-link" href="#sec-sim" data-target="sec-sim" title="What-if simulator"><svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6M14 6h6M4 12h2M10 12h10M4 18h10M18 18h2"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg><span class="sb-label">What-if simulator</span><span class="sb-badge sim" id="sbBadgeSim"></span></a>
+      <a class="sb-link" href="#sec-table" data-target="sec-table" title="Decision table"><svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 10h17M9.5 5v14"/></svg><span class="sb-label">Decision table</span><span class="sb-badge" id="sbBadgeTable"></span></a>
+      <a class="sb-link" href="#sec-map" data-target="sec-map" title="Station map"><svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span class="sb-label">Station map</span></a>
+      <a class="sb-link" href="#sec-station" data-target="sec-station" title="Station working"><svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.2-4.2"/></svg><span class="sb-label">Station working</span></a>
+      <a class="sb-link" href="#sec-chart" data-target="sec-chart" title="Historical range"><svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span class="sb-label">Historical range</span></a>
+      <div class="sb-section-label">Reference</div>
+      <a class="sb-link" href="#sec-policy" data-target="sec-policy" title="Policy &amp; insights"><svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/></svg><span class="sb-label">Policy &amp; insights</span></a>
+    </nav>
+    <div class="sb-foot">A person makes the final decision.</div>
+  </aside>
 
-      <div class="status-strip">
-        <div class="status-item" id="cardFleet">
-          <div class="stat-label">Fleet capacity today</div>
-          <div class="stat-value" id="statFleet">--</div>
-          <div class="stat-sub" id="statFleetSub">Waiting for live data...</div>
-        </div>
-        <div class="status-item" id="cardL2">
-          <div class="stat-label">Level 2 stations</div>
-          <div class="stat-value" id="statL2">--</div>
-          <div class="stat-sub" id="statL2Sub">Dispatched vs waitlisted</div>
-        </div>
-        <div class="status-item" id="cardTime" style="border-top-color:#2f855a;">
-          <div class="stat-label"><span class="live-beacon"></span>Live data timestamp</div>
-          <div class="stat-value" style="font-size:1.1rem;" id="statTime">--</div>
-          <div class="stat-sub" id="statTimeSub">Open-Meteo Asia/Shanghai</div>
-        </div>
-        <div class="status-item" id="cardUsage">
-          <div class="stat-label">Session AI usage</div>
-          <div class="stat-value" style="font-size:1.1rem;" id="statUsage">0 questions</div>
-          <div class="stat-sub" id="statUsageSub">0 input / 0 output tokens</div>
-        </div>
+  <div class="app-main">
+  <div class="topbar" id="topbar">
+    <div class="topbar-row">
+      <button type="button" class="icon-btn only-mobile" id="sbOpen" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <div class="summary" id="summaryBar" role="status" aria-live="polite">
+        <span class="summary-dot" id="summaryDot"></span>
+        <span class="summary-text" id="summaryText">Loading today's shift summary...</span>
       </div>
+      <span class="fresh loading" id="freshBadge" title="Waiting for live data"><span class="f-dot"></span><span id="freshText">Connecting...</span></span>
+      <button type="button" class="icon-btn" id="refreshBtn" aria-label="Refresh live data" title="Refresh live data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4M4 4v4h4M4 13a8 8 0 0 0 14 4M20 20v-4h-4"/></svg></button>
+      <button type="button" class="icon-btn" id="themeBtn" aria-label="Switch to dark mode" title="Toggle dark mode"><svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    </div>
+    <div class="fresh-strip" id="freshStrip" role="alert"><span id="freshMsg"></span><button type="button" class="secondary" onclick="refreshAllData()">Retry now</button></div>
+    <div class="sim-strip" id="simStrip"><span>SIMULATION ACTIVE: these figures are not the live decision. Sign-off and printing are paused; the assistant still answers from live data.</span><button type="button" class="secondary" onclick="resetSimulation()">Reset to live</button></div>
+  </div>
+
+  <header class="hero">
+    <svg id="headerArt" class="hero-scene scene" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration of the Beijing skyline">
+      <defs>
+        <linearGradient id="hazeGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop id="hazeStopA" offset="0" stop-color="#b8a98c" stop-opacity="0.3"/>
+          <stop id="hazeStopB" offset="1" stop-color="#b8a98c" stop-opacity="1"/>
+        </linearGradient>
+      </defs>
+      <rect id="sceneSky" width="1200" height="420" fill="#5d8fb8"/>
+
+      <g id="sceneStars" fill="#ffffff" opacity="0"></g>
+
+      <g id="sceneSun" opacity="0">
+        <circle cx="760" cy="120" r="110" fill="#f0c25a" opacity="0.14"/>
+        <circle id="sunDisc" cx="760" cy="120" r="54" fill="#f0c25a"/>
+      </g>
+      <g id="sceneMoon" opacity="0">
+        <circle cx="760" cy="112" r="40" fill="#e3eaf0"/>
+        <circle cx="745" cy="102" r="7" fill="#c5d0da"/><circle cx="774" cy="124" r="9" fill="#c5d0da"/><circle cx="770" cy="96" r="4" fill="#c5d0da"/>
+      </g>
+
+      <g id="sceneClouds" fill="#eef3f7" opacity="0.9">
+        <g id="cloudA" class="cloud" opacity="0">
+          <ellipse cx="230" cy="86" rx="92" ry="24"/><ellipse cx="282" cy="66" rx="56" ry="26"/><ellipse cx="180" cy="72" rx="48" ry="20"/>
+        </g>
+        <g id="cloudB" class="cloud cloud-slow" opacity="0">
+          <ellipse cx="600" cy="52" rx="104" ry="26"/><ellipse cx="656" cy="32" rx="60" ry="26"/><ellipse cx="546" cy="40" rx="50" ry="20"/>
+        </g>
+        <g id="cloudC" class="cloud" opacity="0">
+          <ellipse cx="1000" cy="104" rx="100" ry="26"/><ellipse cx="1050" cy="82" rx="58" ry="24"/><ellipse cx="952" cy="88" rx="48" ry="20"/>
+        </g>
+        <g id="cloudD" class="cloud cloud-slow" opacity="0">
+          <ellipse cx="420" cy="150" rx="90" ry="22"/><ellipse cx="466" cy="132" rx="52" ry="22"/><ellipse cx="372" cy="138" rx="44" ry="18"/>
+          <ellipse cx="860" cy="170" rx="84" ry="20"/><ellipse cx="900" cy="154" rx="46" ry="19"/>
+        </g>
+      </g>
+
+      <g id="sceneFar" fill="#22384a"></g>
+      <g id="sceneNear" fill="#2f4d63"></g>
+      <g id="sceneWindows" fill="#f4d58d" opacity="0.3"></g>
+
+      <!-- pagoda -->
+      <g transform="translate(872 84) scale(1.7)">
+        <line x1="104" y1="40" x2="104" y2="62" stroke="#6c8aa0" stroke-width="2"/>
+        <polygon points="80,76 128,76 118,62 90,62" fill="#4a6c85"/>
+        <polygon points="72,98 136,98 124,82 84,82" fill="#4a6c85"/>
+        <polygon points="62,122 146,122 130,104 78,104" fill="#4a6c85"/>
+        <polygon points="50,148 158,148 138,128 70,128" fill="#4a6c85"/>
+        <rect x="90" y="76" width="28" height="22" fill="#36556b"/>
+        <rect x="82" y="98" width="44" height="24" fill="#36556b"/>
+        <rect x="74" y="122" width="60" height="26" fill="#36556b"/>
+        <rect x="66" y="148" width="76" height="32" fill="#2a4357"/>
+        <rect x="96" y="156" width="16" height="24" fill="#1a2d3c"/>
+      </g>
+
+      <rect id="sceneHaze" width="1200" height="420" fill="url(#hazeGrad)" opacity="0.05"/>
+      <g id="sceneFog" opacity="0">
+        <rect width="1200" height="420" fill="#dfe6eb" opacity="0.45"/>
+        <rect y="230" width="1200" height="90" fill="#eef2f5" opacity="0.5"/>
+      </g>
+
+      <g id="sceneRain"></g>
+      <g id="sceneSnow"></g>
+      <g id="sceneWind"></g>
+      <polygon id="sceneBolt" class="bolt" points="640,10 598,150 626,150 590,310 680,120 648,120 668,10" fill="#fff6c2" opacity="0"/>
+
+      <rect x="0" y="390" width="1200" height="30" fill="#0d1820"/>
+    </svg>
+    <div class="hero-scrim"></div>
+
+    <div class="hero-inner">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <span>Shift command</span><span class="sep">/</span><span>China</span><span class="sep">/</span><span>Beijing</span>
+        <span class="crumb-live"><span class="live-beacon"></span>07:30 CST shift &middot; live</span>
+      </nav>
+      <h1>Beijing air quality and field dispatch</h1>
+      <p class="subtitle">Daily decision support for the Head of Environmental Compliance &amp; Field Operations: 412k+ historical records combined with live weather and station limits.</p>
+      <div class="scene-caption" id="sceneCaption">Loading live weather...</div>
     </div>
   </header>
+
+  <div class="conditions-wrap" id="sec-conditions">
+    <section class="conditions" aria-label="Current network conditions">
+      <div class="cond-top">
+        <div class="aqi-block">
+          <div class="aqi-number" id="aqiNumber">--</div>
+          <div>
+            <div class="aqi-label">US AQI&#8314; &middot; network average</div>
+            <div class="aqi-band" id="aqiBand">Loading...</div>
+          </div>
+        </div>
+        <div class="cond-metrics">
+          <div class="metric"><span class="m-label">Main pollutant</span><span class="m-val">PM2.5 <b id="condPm">--</b> <small>&micro;g/m&sup3;</small></span></div>
+          <div class="metric"><span class="m-label">Temperature</span><span class="m-val" id="condTemp">--</span></div>
+          <div class="metric"><span class="m-label">Wind</span><span class="m-val" id="condWind">--</span></div>
+          <div class="metric"><span class="m-label">Humidity</span><span class="m-val" id="condHum">--</span></div>
+        </div>
+      </div>
+      <div class="cond-note">AQI is indicative: it is calculated from the average PM2.5 across the 12 stations. Dispatch decisions follow the policy thresholds (35 / 75 / 150 &micro;g/m&sup3;) in the table below.</div>
+      <div class="hourly-head">Hourly forecast &middot; network average (next 24 hours)</div>
+      <div class="hourly" id="hourlyStrip"><span class="panel-sub" style="margin:0;">Loading forecast...</span></div>
+    </section>
+
+    <div class="status-strip">
+      <div class="status-item" id="cardFleet">
+        <div class="stat-label">Fleet capacity today</div>
+        <div class="stat-value" id="statFleet">--</div>
+        <div class="stat-sub" id="statFleetSub">Waiting for live data...</div>
+      </div>
+      <div class="status-item" id="cardL2">
+        <div class="stat-label">Level 2 stations</div>
+        <div class="stat-value" id="statL2">--</div>
+        <div class="stat-sub" id="statL2Sub">Dispatched vs waitlisted</div>
+      </div>
+      <div class="status-item" id="cardTime" style="border-top-color:#2f855a;">
+        <div class="stat-label"><span class="live-beacon"></span>Live data timestamp</div>
+        <div class="stat-value" style="font-size:1.1rem;" id="statTime">--</div>
+        <div class="stat-sub" id="statTimeSub">Open-Meteo Asia/Shanghai</div>
+      </div>
+      <div class="status-item" id="cardUsage">
+        <div class="stat-label">Session AI usage</div>
+        <div class="stat-value" style="font-size:1.1rem;" id="statUsage">0 questions</div>
+        <div class="stat-sub" id="statUsageSub">0 input / 0 output tokens</div>
+      </div>
+    </div>
+  </div>
 
   <main class="container">
     <div class="notice-bar">
@@ -780,7 +1230,7 @@
 
     <div id="errorBox" class="error-box" style="display:none;"></div>
 
-    <section class="panel">
+    <section class="panel" id="sec-assistant">
       <h2>Ask the decision assistant</h2>
       <p class="panel-sub">Questions use the live data and policy rules below. Every answer refreshes the Google Sheet and Open-Meteo feeds first.</p>
       <div class="qa-box">
@@ -808,8 +1258,45 @@
       </div>
     </section>
 
+    <section class="panel" id="sec-sim">
+      <div class="panel-head-row">
+        <div>
+          <h2>What-if simulator</h2>
+          <p class="panel-sub">Change the fleet size, PM2.5 or wind and see how today's team allocation would change. The live decision, the sign-off and the assistant are not affected.</p>
+        </div>
+        <div class="sim-head-actions">
+          <span class="sim-badge" id="simBadge">Simulation off</span>
+          <button type="button" class="secondary" id="simReset" onclick="resetSimulation()" disabled>Reset to live</button>
+        </div>
+      </div>
+      <div class="sim-grid">
+        <div class="sim-ctl">
+          <label class="sim-label" for="simFleet">Teams available <b id="simFleetVal">--</b></label>
+          <input type="range" id="simFleet" min="0" max="12" step="1" value="4" />
+        </div>
+        <div class="sim-ctl">
+          <label class="sim-label" for="simDelta">PM2.5 change, all stations <b id="simDeltaVal">+0 &micro;g/m&sup3;</b></label>
+          <input type="range" id="simDelta" min="-80" max="150" step="5" value="0" />
+        </div>
+        <div class="sim-ctl">
+          <label class="sim-check" for="simWindOn"><input type="checkbox" id="simWindOn" /> Override wind, all stations <b id="simWindVal" style="margin-left:auto;">live</b></label>
+          <input type="range" id="simWind" min="0" max="10" step="0.1" value="2" disabled aria-label="Simulated wind speed in metres per second" />
+        </div>
+        <div class="sim-ctl">
+          <label class="sim-label" for="simStation">Set one station's PM2.5</label>
+          <div class="sim-station-row">
+            <select id="simStation" aria-label="Station"></select>
+            <input type="number" id="simStationPm" min="0" max="500" step="1" placeholder="&micro;g/m&sup3;" aria-label="Simulated PM2.5 for the chosen station" />
+            <button type="button" class="secondary" id="simAdd">Add</button>
+          </div>
+          <div class="sim-chips" id="simChips"></div>
+        </div>
+      </div>
+      <div class="sim-result" id="simResult"></div>
+    </section>
+
     <div class="workspace">
-      <section class="panel">
+      <section class="panel" id="sec-table">
         <h2>Computed decision table</h2>
         <p class="panel-sub">Policy rules applied deterministically in code. Click any row to inspect its math and locate it on the map.</p>
 
@@ -853,14 +1340,15 @@
           </div>
           <div class="signoff-controls">
             <input id="approverInput" type="text" placeholder="Reviewer name / role (optional)" aria-label="Reviewer name or role" />
-            <button type="button" class="approve-btn" onclick="approveDispatch()">Approve Dispatch</button>
-            <button type="button" class="secondary" onclick="window.print()" style="padding:0.48rem 0.85rem;">Print / Save Order PDF</button>
+            <button type="button" class="approve-btn" id="approveBtn" onclick="approveDispatch()">Approve Dispatch</button>
+            <button type="button" class="secondary" id="printBtn" onclick="window.print()" style="padding:0.48rem 0.85rem;">Print / Save Order PDF</button>
           </div>
+          <div class="signoff-sim-note" id="signoffSimNote" style="display:none;">Sign-off and printing are paused while a simulation is active. Reset to live to approve the real decision.</div>
         </div>
       </section>
 
       <div class="side-col">
-        <section class="panel">
+        <section class="panel" id="sec-map">
           <div class="panel-head-row">
             <div>
               <h2>Station map</h2>
@@ -871,7 +1359,7 @@
           <div id="map" role="application" aria-label="Interactive map of Beijing monitoring stations"></div>
         </section>
 
-        <section class="panel" id="stationDetailPanel">
+        <section class="panel" id="sec-station">
           <h2>Selected station working</h2>
           <div id="stationDetailBody">
             <p class="panel-sub" style="margin-bottom:0;">Select any station row, chart bar, or map pin to inspect its math.</p>
@@ -880,7 +1368,7 @@
       </div>
     </div>
 
-    <section class="panel">
+    <section class="panel" id="sec-chart">
       <div class="panel-head-row">
         <div>
           <h2>Today vs. 4-year historical range (all 12 stations)</h2>
@@ -897,7 +1385,7 @@
       </div>
     </section>
 
-    <details class="policy-drawer">
+    <details class="policy-drawer" id="sec-policy">
       <summary>Decision Policy (Rules 1–6) &amp; 412k-Row Historical Insights Reference</summary>
       <div class="drawer-grid">
         <div class="drawer-card">
@@ -926,6 +1414,7 @@
       <strong>AI can make mistakes; a person makes the final decision.</strong>
     </footer>
   </main>
+  </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <script>
@@ -949,11 +1438,41 @@
     let sessionInTokens = 0;
     let sessionOutTokens = 0;
 
-    let lastState = null;
+    let lastState = null;   // what the tables and map show (live or simulated)
+    let liveState = null;   // the real, live decision
     let activeFilter = "all";
     let searchQuery = "";
     let selectedStationId = null;
     let lastRawAiAnswer = "";
+
+    // ---------------- US AQI (indicative, from PM2.5) ----------------
+    const AQI_BREAKPOINTS = [
+      [0.0, 9.0, 0, 50], [9.1, 35.4, 51, 100], [35.5, 55.4, 101, 150],
+      [55.5, 125.4, 151, 200], [125.5, 225.4, 201, 300], [225.5, 325.4, 301, 500]
+    ];
+
+    function aqiFromPm25(pm) {
+      const c = Math.floor(Math.max(0, Number(pm) || 0) * 10) / 10;
+      for (const [cLo, cHi, iLo, iHi] of AQI_BREAKPOINTS) {
+        if (c <= cHi) return Math.round(((iHi - iLo) / (cHi - cLo)) * (Math.max(c, cLo) - cLo) + iLo);
+      }
+      return 500;
+    }
+
+    function aqiStyle(aqi) {
+      if (aqi <= 50)  return { bg: "#2f855a", fg: "#ffffff", label: "Good" };
+      if (aqi <= 100) return { bg: "#e3b52a", fg: "#14212c", label: "Moderate" };
+      if (aqi <= 150) return { bg: "#e8872a", fg: "#14212c", label: "Unhealthy for sensitive groups" };
+      if (aqi <= 200) return { bg: "#c83a31", fg: "#ffffff", label: "Unhealthy" };
+      if (aqi <= 300) return { bg: "#7b3f98", fg: "#ffffff", label: "Very unhealthy" };
+      return { bg: "#6b1f2a", fg: "#ffffff", label: "Hazardous" };
+    }
+
+    function aqiChipHtml(pm) {
+      const aqi = aqiFromPm25(pm);
+      const st = aqiStyle(aqi);
+      return '<span class="aqi-chip" style="background:' + st.bg + ';color:' + st.fg + ';" title="Indicative US AQI from PM2.5: ' + st.label + '">AQI ' + aqi + '</span>';
+    }
 
     // ---------------- Map state ----------------
     let map = null;
@@ -1023,6 +1542,10 @@
       legend.addTo(map);
     }
 
+    function markerOutline() {
+      return document.documentElement.getAttribute("data-theme") === "dark" ? "#e8eef3" : "#0f1c28";
+    }
+
     function resetMapView() {
       if (map && allBounds) {
         map.fitBounds(allBounds, { padding: [36, 36], maxZoom: 12 });
@@ -1037,7 +1560,7 @@
         '<strong class="pop-title">' + escapeHtml(r.station_id) + '</strong><br>' +
         escapeHtml(r.district) + '<br>' +
         '<strong>' + escapeHtml(r.final_level) + '</strong>' + (r.teams_allocated ? ' (' + r.teams_allocated + ' team)' : '') + '<br>' +
-        'PM2.5: <strong>' + r.effective_pm25.toFixed(1) + '</strong> µg/m³' + reh + '<br>' +
+        'PM2.5: <strong>' + r.effective_pm25.toFixed(1) + '</strong> µg/m³' + reh + aqiChipHtml(r.effective_pm25) + '<br>' +
         'Wind: ' + r.live_wind_ms.toFixed(1) + ' m/s<br>' +
         'Score: ' + r.composite_score
       );
@@ -1075,7 +1598,7 @@
 
         const marker = L.circleMarker([r.lat, r.lon], {
           radius,
-          color: r.is_pm25_rehearsal ? "#5b2a96" : "#0f1c28",
+          color: r.is_pm25_rehearsal ? "#5b2a96" : markerOutline(),
           weight: r.is_pm25_rehearsal ? 3 : 1.5,
           fillColor: color,
           fillOpacity: 0.88
@@ -1168,7 +1691,7 @@
         </div>
         <div class="bar-row">
           <span>Hist. Mean (13–17)</span>
-          <div class="bar-track"><div class="bar-fill" style="width:${pct(r.hist_mean_pm25)}%; background:#5f7080;"></div></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct(r.hist_mean_pm25)}%; background:var(--muted);"></div></div>
           <span class="bar-val">${r.hist_mean_pm25 ?? "--"}</span>
         </div>
         <div class="bar-row">
@@ -1178,7 +1701,7 @@
         </div>
         <div class="bar-row">
           <span>Hist. 90th Pct (p90)</span>
-          <div class="bar-track"><div class="bar-fill" style="width:${pct(r.hist_p90_pm25)}%; background:#2b3d4c;"></div></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct(r.hist_p90_pm25)}%; background:var(--ink-soft);"></div></div>
           <span class="bar-val">${r.hist_p90_pm25 ?? "--"}</span>
         </div>
 
@@ -1219,8 +1742,8 @@
       for (const t of ticks) {
         const x = xScale(t).toFixed(1);
         const isAction = t === 75;
-        out += '<line x1="' + x + '" y1="' + (topY - 6) + '" x2="' + x + '" y2="' + (topY + records.length * rowH) + '" stroke="' + (isAction ? "#b3261e" : "#e2e8ee") + '" stroke-width="' + (isAction ? "1.5" : "1") + '" ' + (isAction ? 'stroke-dasharray="4 3"' : "") + ' />';
-        out += '<text x="' + x + '" y="' + (topY + records.length * rowH + 14) + '" text-anchor="middle" font-size="10.5" fill="' + (isAction ? "#b3261e" : "#5b6d7e") + '" font-weight="' + (isAction ? "700" : "500") + '">' + t + (isAction ? " (Action)" : "") + '</text>';
+        out += '<line x1="' + x + '" y1="' + (topY - 6) + '" x2="' + x + '" y2="' + (topY + records.length * rowH) + '" stroke="' + (isAction ? "#b3261e" : "var(--grid)") + '" stroke-width="' + (isAction ? "1.5" : "1") + '" ' + (isAction ? 'stroke-dasharray="4 3"' : "") + ' />';
+        out += '<text x="' + x + '" y="' + (topY + records.length * rowH + 14) + '" text-anchor="middle" font-size="10.5" fill="' + (isAction ? "#b3261e" : "var(--muted)") + '" font-weight="' + (isAction ? "700" : "500") + '">' + t + (isAction ? " (Action)" : "") + '</text>';
       }
 
       records.forEach((r, idx) => {
@@ -1236,12 +1759,12 @@
 
         out += '<g class="chart-row ' + (isActive ? "active" : "") + '" data-station="' + escapeHtml(r.station_id) + '" onclick="selectStation(\'' + escapeHtml(r.station_id) + '\', true)">';
         out += '<rect class="row-bg" x="0" y="' + y + '" width="840" height="' + rowH + '" rx="4" fill="transparent" />';
-        out += '<text x="8" y="' + (cy + 4) + '" font-size="12" font-weight="600" fill="#0f1c28">' + escapeHtml(r.station_id) + '</text>';
-        out += '<line x1="' + leftX + '" y1="' + cy + '" x2="' + rightX + '" y2="' + cy + '" stroke="#edf1f4" stroke-width="4" stroke-linecap="round" />';
+        out += '<text x="8" y="' + (cy + 4) + '" font-size="12" font-weight="600" fill="var(--ink)">' + escapeHtml(r.station_id) + '</text>';
+        out += '<line x1="' + leftX + '" y1="' + cy + '" x2="' + rightX + '" y2="' + cy + '" stroke="var(--chart-track)" stroke-width="4" stroke-linecap="round" />';
         out += '<rect x="' + barLeft.toFixed(1) + '" y="' + (cy - 3.5).toFixed(1) + '" width="' + barW.toFixed(1) + '" height="7" rx="3.5" fill="#94a3b8" opacity="0.75" />';
         out += '<circle cx="' + meanX.toFixed(1) + '" cy="' + cy + '" r="3" fill="#475569" />';
-        out += '<circle cx="' + liveX.toFixed(1) + '" cy="' + cy + '" r="6.5" fill="' + dotColor + '" stroke="' + (r.is_pm25_rehearsal ? "#5b2a96" : "#ffffff") + '" stroke-width="2" />';
-        out += '<text x="774" y="' + (cy + 4) + '" font-size="11.5" font-weight="600" fill="#0f1c28">' + r.effective_pm25.toFixed(1) + ' µg/m³</text>';
+        out += '<circle cx="' + liveX.toFixed(1) + '" cy="' + cy + '" r="6.5" fill="' + dotColor + '" stroke="' + (r.is_pm25_rehearsal ? "#5b2a96" : "var(--surface)") + '" stroke-width="2" />';
+        out += '<text x="774" y="' + (cy + 4) + '" font-size="11.5" font-weight="600" fill="var(--ink)">' + r.effective_pm25.toFixed(1) + ' µg/m³</text>';
         out += '</g>';
       });
 
@@ -1250,10 +1773,11 @@
 
     // ---------------- Human Sign-Off ----------------
     function approveDispatch() {
+      if (typeof isSimActive === "function" && isSimActive()) return;
       const reviewer = document.getElementById("approverInput").value.trim() || "Head of Environmental Compliance & Field Operations";
       const nowStr = new Date().toLocaleString();
       document.getElementById("signoffStatus").innerHTML =
-        '<span class="signoff-approved">&#10003; Approved by ' + escapeHtml(reviewer) + '</span> <span style="font-size:0.78rem;color:var(--muted);">at ' + escapeHtml(nowStr) + '</span>';
+        '<span class="signoff-approved">&#10003; Approved by ' + escapeHtml(reviewer) + '</span> <span style="font-size:0.78rem;color:var(--muted);">at ' + escapeHtml(nowStr) + ' &middot; ' + escapeHtml(freshnessSummaryText()) + '</span>';
     }
 
     // ---------------- Filter & Search ----------------
@@ -1326,7 +1850,7 @@
           if (r.station_id === selectedStationId) tr.classList.add("active");
           tr.innerHTML =
             '<td><strong>' + escapeHtml(r.station_id) + '</strong><br><small>' + escapeHtml(r.district) + ' (Sites: ' + r.sensitive_sites + ', Wt: ' + r.priority_weight + ')</small></td>' +
-            '<td><strong>' + r.effective_pm25.toFixed(1) + '</strong> µg/m³ ' + rehBadge + '<br><small>' + escapeHtml(r.pm25_source) + '</small><br><small>Wind ' + r.live_wind_ms.toFixed(1) + ' m/s @ ' + escapeHtml(r.live_wx_time.slice(11, 16)) + '</small></td>' +
+            '<td><strong>' + r.effective_pm25.toFixed(1) + '</strong> µg/m³ ' + aqiChipHtml(r.effective_pm25) + ' ' + rehBadge + '<br><small>' + escapeHtml(r.pm25_source) + '</small><br><small>Wind ' + r.live_wind_ms.toFixed(1) + ' m/s @ ' + escapeHtml(r.live_wx_time.slice(11, 16)) + '</small></td>' +
             '<td>' + r.hist_exceed_75_pct + '% &gt;75<br><small>p90: ' + r.hist_p90_pm25 + ' | Calm: ' + r.hist_calm_mean + '</small></td>' +
             '<td><strong>' + r.composite_score + '</strong>' + noteText + '</td>' +
             '<td><span class="badge ' + badgeClass + '">' + escapeHtml(r.final_level) + '</span>' + teamText + '<br><small>' + escapeHtml(r.rule_reason) + '</small></td>';
@@ -1382,6 +1906,28 @@
     }
 
     // ---------------- Core Data & Policy Computation ----------------
+    function averageOf(values) {
+      const nums = values.filter(Number.isFinite);
+      return nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : null;
+    }
+
+    function buildHourly(aqList, wxList) {
+      const times = wxList[0]?.hourly?.time || aqList[0]?.hourly?.time || [];
+      const out = [];
+      for (let i = 0; i < Math.min(24, times.length); i++) {
+        const pm = averageOf(aqList.map(a => Number(a?.hourly?.pm2_5?.[i])));
+        const code = Number(wxList[0]?.hourly?.weather_code?.[i]);
+        out.push({
+          time: times[i],
+          pm,
+          temp: averageOf(wxList.map(w => Number(w?.hourly?.temperature_2m?.[i]))),
+          wind: averageOf(wxList.map(w => Number(w?.hourly?.wind_speed_10m?.[i]))),
+          code: Number.isFinite(code) ? code : null
+        });
+      }
+      return out;
+    }
+
     async function computeLiveState() {
       clearError();
 
@@ -1405,8 +1951,8 @@
       const lats = sheetRows.map(r => r.lat).join(",");
       const lons = sheetRows.map(r => r.lon).join(",");
 
-      const aqUrl = "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=" + lats + "&longitude=" + lons + "&current=pm2_5,pm10,european_aqi&timezone=Asia%2FShanghai";
-      const wxUrl = "https://api.open-meteo.com/v1/forecast?latitude=" + lats + "&longitude=" + lons + "&current=wind_speed_10m,temperature_2m,weather_code,cloud_cover,is_day&wind_speed_unit=ms&timezone=Asia%2FShanghai";
+      const aqUrl = "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=" + lats + "&longitude=" + lons + "&current=pm2_5,pm10,european_aqi&hourly=pm2_5&forecast_hours=24&timezone=Asia%2FShanghai";
+      const wxUrl = "https://api.open-meteo.com/v1/forecast?latitude=" + lats + "&longitude=" + lons + "&current=wind_speed_10m,temperature_2m,relative_humidity_2m,weather_code,cloud_cover,is_day&hourly=temperature_2m,weather_code,wind_speed_10m&forecast_hours=24&wind_speed_unit=ms&timezone=Asia%2FShanghai";
 
       const [aqRes, wxRes] = await Promise.all([
         fetch(aqUrl, { cache: "no-store" }),
@@ -1431,25 +1977,165 @@
 
       const priorityKeywords = ["school", "sports", "hospital", "clinic", "roadworks", "event"];
 
-      const records = sheetRows.map((row, idx) => {
+      const inputs = sheetRows.map((row, idx) => {
         const hist = summary.stations[row.station_id] || {};
         const liveAq = aqList[idx]?.current || {};
         const liveWx = wxList[idx]?.current || {};
-
-        const livePm25 = Number(liveAq.pm2_5 ?? 0);
-        const liveWind = Number(liveWx.wind_speed_10m ?? 0);
-        const hasLiveOverride = row.override_live_pm25 !== "" && !isNaN(Number(row.override_live_pm25));
-        const effectivePm25 = hasLiveOverride ? Number(row.override_live_pm25) : livePm25;
-
-        const priorityWeight = Number(row.priority_weight || 1);
-        const sensitiveSites = Number(row.sensitive_sites || 0);
-        const teamsRequired = Math.max(1, Number(row.teams_required || 1));
-        const histExceed75 = Number(hist.exceed_75_pct || 0);
-
+        const hasOverride = row.override_live_pm25 !== "" && !isNaN(Number(row.override_live_pm25));
         const noteLower = (row.notes || "").toLowerCase();
-        const isForcedDispatch = noteLower.includes("force dispatch") || noteLower.includes("manual dispatch");
-        const noteMatched = priorityKeywords.some(k => noteLower.includes(k));
-        const noteBonus = noteMatched ? 15 : 0;
+        return {
+          station_id: row.station_id,
+          district: row.district,
+          lat: Number(row.lat),
+          lon: Number(row.lon),
+          sensitive_sites: Number(row.sensitive_sites || 0),
+          priority_weight: Number(row.priority_weight || 1),
+          teams_required: Math.max(1, Number(row.teams_required || 1)),
+          notes: row.notes || "",
+          note_bonus: priorityKeywords.some(k => noteLower.includes(k)) ? 15 : 0,
+          is_forced_dispatch: noteLower.includes("force dispatch") || noteLower.includes("manual dispatch"),
+          live_pm25: Number(liveAq.pm2_5 ?? 0),
+          live_wind_ms: Number(liveWx.wind_speed_10m ?? 0),
+          live_aq_time: liveAq.time || "N/A",
+          live_wx_time: liveWx.time || "N/A",
+          has_override: hasOverride,
+          override_pm: hasOverride ? Number(row.override_live_pm25) : null,
+          hist_mean_pm25: hist.mean_pm25 ?? null,
+          hist_p90_pm25: hist.p90_pm25 ?? null,
+          hist_exceed_75_pct: Number(hist.exceed_75_pct || 0),
+          hist_calm_mean: hist.calm_wind_mean_pm25 ?? null
+        };
+      });
+
+      const evald = evaluatePolicy(inputs, { fleetCapacity, pmDelta: 0, windOverride: null, stationPm: {} });
+      const records = evald.records;
+      const teamsRemaining = evald.teamsRemaining;
+      const teamAssignments = evald.teamAssignments;
+
+      const wx0 = wxList[0]?.current || {};
+      const scene = {
+        code: Number(wx0.weather_code ?? 0),
+        isDay: wx0.is_day === undefined ? 1 : Number(wx0.is_day),
+        temp: averageOf(wxList.map(w => Number(w?.current?.temperature_2m))),
+        humidity: averageOf(wxList.map(w => Number(w?.current?.relative_humidity_2m))),
+        wind: records.reduce((a, r) => a + r.live_wind_ms, 0) / records.length,
+        avgPm25: records.reduce((a, r) => a + r.effective_pm25, 0) / records.length,
+        rehearsal: records.some(r => r.is_pm25_rehearsal),
+        time: wx0.time || "",
+        hourly: buildHourly(aqList, wxList)
+      };
+
+      return {
+        scene,
+        fetchTimeISO,
+        fleetCapacity,
+        teamsUsed: evald.teamsUsed,
+        teamsRemaining,
+        teamAssignments,
+        isFleetRehearsal,
+        summary,
+        records,
+        inputs,
+        aqTime: aqList[0]?.current?.time || null,
+        wxTime: wxList[0]?.current?.time || null
+      };
+    }
+
+    function renderDrawerInsights(summary) {
+      const ni = summary.network_insights || {};
+      const md = summary.metadata || {};
+      const dp = summary.diurnal_pattern || {};
+      const yt = summary.yearly_trend || {};
+      const ul = document.getElementById("drawerInsightsList");
+      ul.innerHTML =
+        '<li><strong>Scale &amp; period:</strong> ' + Number(md.clean_rows || 0).toLocaleString() + ' clean hourly records across 12 stations (' + escapeHtml(md.dataset || "2013–2017") + ').</li>' +
+        '<li><strong>Overall network baseline:</strong> Mean PM2.5 is <strong>' + (ni.overall_mean_pm25 ?? "--") + ' µg/m³</strong>; <strong>' + (ni.overall_exceed_75_pct ?? "--") + '%</strong> of all hours exceed 75 µg/m³.</li>' +
+        '<li><strong>Calm-wind inversion trap:</strong> At wind &lt; 1.5 m/s, mean PM2.5 jumps to <strong>' + (ni.calm_mean_pm25 ?? "--") + ' µg/m³</strong> vs <strong>' + (ni.windy_mean_pm25 ?? "--") + ' µg/m³</strong> when wind &gt;= 3.0 m/s.</li>' +
+        '<li><strong>Seasonal swing:</strong> Winter heating months (Nov–Feb) average <strong>' + (ni.winter_mean_pm25 ?? "--") + ' µg/m³</strong> vs <strong>' + (ni.summer_mean_pm25 ?? "--") + ' µg/m³</strong> in summer (Jun–Aug).</li>' +
+        '<li><strong>Time-of-day pattern:</strong> Cleanest hour is <strong>' + (dp.cleanest_hour_cst ?? "--") + ':00 CST</strong> (' + (dp.cleanest_hour_mean_pm25 ?? "--") + ' µg/m³) vs worst at <strong>' + (dp.worst_hour_cst ?? "--") + ':00 CST</strong> (' + (dp.worst_hour_mean_pm25 ?? "--") + ' µg/m³).</li>' +
+        '<li><strong>Full-year trend (2014 &rarr; 2016):</strong> Mean PM2.5 shifted from <strong>' + (yt["2014"]?.mean_pm25 ?? "--") + '</strong> (2014) to <strong>' + (yt["2016"]?.mean_pm25 ?? "--") + ' µg/m³</strong> (2016).</li>';
+    }
+
+    // ---------------- Conditions card (AQI, weather, hourly strip) ----------------
+    function weatherEmoji(code, isDay) {
+      if (code === null || code === undefined) return "·";
+      if (code === 0) return isDay ? "☀️" : "🌙";
+      if (code === 1 || code === 2) return isDay ? "⛅" : "☁️";
+      if (code === 3) return "☁️";
+      if (code === 45 || code === 48) return "🌫️";
+      if (code >= 95) return "⛈️";
+      if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "❄️";
+      if (code >= 51) return "🌧️";
+      return "☁️";
+    }
+
+    function renderConditions(state) {
+      const sc = state.scene;
+      if (!sc) return;
+      const $ = id => document.getElementById(id);
+
+      const aqi = aqiFromPm25(sc.avgPm25);
+      const st = aqiStyle(aqi);
+      const num = $("aqiNumber");
+      num.textContent = aqi;
+      num.style.background = st.bg;
+      num.style.color = st.fg;
+      $("aqiBand").textContent = st.label;
+
+      $("condPm").textContent = sc.avgPm25.toFixed(1);
+      $("condTemp").textContent = Number.isFinite(sc.temp) ? sc.temp.toFixed(0) + " °C" : "--";
+      $("condWind").innerHTML = sc.wind.toFixed(1) + " <small>m/s</small>";
+      $("condHum").textContent = Number.isFinite(sc.humidity) ? sc.humidity.toFixed(0) + " %" : "--";
+
+      const strip = $("hourlyStrip");
+      if (!sc.hourly || !sc.hourly.length) {
+        strip.innerHTML = '<span class="panel-sub" style="margin:0;">Hourly forecast not available right now.</span>';
+        return;
+      }
+      strip.innerHTML = sc.hourly.map((h, i) => {
+        const hh = String(h.time || "").slice(11, 16);
+        const hour = Number(hh.slice(0, 2));
+        const isDay = hour >= 6 && hour < 18;
+        const aqiH = h.pm === null ? null : aqiFromPm25(h.pm);
+        const stH = aqiH === null ? { bg: "#e6ecf0", fg: "#0f1c28" } : aqiStyle(aqiH);
+        const dayLabel = hh === "00:00" && h.time
+          ? '<span class="hr-day">' + escapeHtml(new Date(h.time).toLocaleDateString("en-GB", { weekday: "short" })) + '</span>'
+          : "";
+        return '<div class="hr">' +
+          '<span class="hr-time">' + (i === 0 ? "Now" : escapeHtml(hh)) + '</span>' + dayLabel +
+          '<span class="hr-aqi" style="background:' + stH.bg + ';color:' + stH.fg + ';">' + (aqiH === null ? "--" : aqiH) + '</span>' +
+          '<span class="hr-ico">' + weatherEmoji(h.code, isDay) + '</span>' +
+          '<span>' + (Number.isFinite(h.temp) ? h.temp.toFixed(0) + "°" : "--") + '</span>' +
+          '<span>' + (Number.isFinite(h.wind) ? h.wind.toFixed(1) : "--") + ' m/s</span>' +
+        '</div>';
+      }).join("");
+    }
+
+    const byId = id => document.getElementById(id);
+
+    // ---------------- Policy engine (used by the live view and the simulator) ----------------
+    function evaluatePolicy(inputs, p) {
+      const fleet = Math.max(0, Math.floor(Number(p.fleetCapacity) || 0));
+      const delta = Number(p.pmDelta) || 0;
+      const windOverride = (p.windOverride === null || p.windOverride === undefined) ? null : Number(p.windOverride);
+      const stationPm = p.stationPm || {};
+
+      const records = inputs.map(inp => {
+        const hasStationSim = Object.prototype.hasOwnProperty.call(stationPm, inp.station_id);
+        const basePm = inp.has_override ? inp.override_pm : inp.live_pm25;
+
+        let effectivePm25, source;
+        if (hasStationSim) {
+          effectivePm25 = Number(stationPm[inp.station_id]);
+          source = "Simulation: station value set by user";
+        } else if (delta !== 0) {
+          effectivePm25 = Math.max(0, basePm + delta);
+          source = "Simulation: " + (inp.has_override ? "sheet override" : "live value") + " " + (delta > 0 ? "+" : "") + delta + " µg/m³";
+        } else {
+          effectivePm25 = basePm;
+          source = inp.has_override ? "Google Sheet override_live_pm25 [REHEARSAL]" : "Open-Meteo Air Quality (live)";
+        }
+        const liveWind = windOverride !== null ? windOverride : inp.live_wind_ms;
 
         let eligibleLevel2 = false;
         let baseLevel = "Normal Operations";
@@ -1469,32 +2155,32 @@
           ruleReason = "Effective PM2.5 (" + effectivePm25.toFixed(1) + ") < 35 µg/m³";
         }
 
-        const compositeScore = Number((effectivePm25 * priorityWeight + histExceed75 + noteBonus).toFixed(2));
+        const compositeScore = Number((effectivePm25 * inp.priority_weight + inp.hist_exceed_75_pct + inp.note_bonus).toFixed(2));
 
         return {
-          station_id: row.station_id,
-          district: row.district,
-          lat: Number(row.lat),
-          lon: Number(row.lon),
-          sensitive_sites: sensitiveSites,
-          priority_weight: priorityWeight,
-          teams_required: teamsRequired,
-          notes: row.notes || "",
-          note_bonus: noteBonus,
-          is_forced_dispatch: isForcedDispatch,
-          live_pm25: livePm25,
+          station_id: inp.station_id,
+          district: inp.district,
+          lat: inp.lat,
+          lon: inp.lon,
+          sensitive_sites: inp.sensitive_sites,
+          priority_weight: inp.priority_weight,
+          teams_required: inp.teams_required,
+          notes: inp.notes,
+          note_bonus: inp.note_bonus,
+          is_forced_dispatch: inp.is_forced_dispatch,
+          live_pm25: inp.live_pm25,
           live_wind_ms: liveWind,
-          live_aq_time: liveAq.time || "N/A",
-          live_wx_time: liveWx.time || "N/A",
+          live_aq_time: inp.live_aq_time,
+          live_wx_time: inp.live_wx_time,
           effective_pm25: effectivePm25,
-          is_pm25_rehearsal: hasLiveOverride,
-          pm25_source: hasLiveOverride ? "Google Sheet override_live_pm25 [REHEARSAL]" : "Open-Meteo Air Quality (live)",
-          hist_mean_pm25: hist.mean_pm25 ?? null,
-          hist_p90_pm25: hist.p90_pm25 ?? null,
-          hist_exceed_75_pct: histExceed75,
-          hist_calm_mean: hist.calm_wind_mean_pm25 ?? null,
+          is_pm25_rehearsal: inp.has_override && !hasStationSim,
+          pm25_source: source,
+          hist_mean_pm25: inp.hist_mean_pm25,
+          hist_p90_pm25: inp.hist_p90_pm25,
+          hist_exceed_75_pct: inp.hist_exceed_75_pct,
+          hist_calm_mean: inp.hist_calm_mean,
           composite_score: compositeScore,
-          eligible_level2: eligibleLevel2 || isForcedDispatch,
+          eligible_level2: eligibleLevel2 || inp.is_forced_dispatch,
           final_level: baseLevel,
           teams_allocated: 0,
           rule_reason: ruleReason
@@ -1509,10 +2195,10 @@
         return a.station_id.localeCompare(b.station_id);
       };
 
-      let teamsRemaining = fleetCapacity;
+      let teamsRemaining = fleet;
       const teamAssignments = [];
 
-      // Pass 1: Allocate manual/forced dispatch overrides from notes first
+      // Pass 1: manual/forced dispatch overrides from notes first
       const forcedQueue = records.filter(r => r.is_forced_dispatch).sort(byScoreAndTieBreak);
       for (const r of forcedQueue) {
         if (teamsRemaining >= r.teams_required) {
@@ -1528,11 +2214,8 @@
         }
       }
 
-      // Pass 2: Allocate remaining teams to Level 2 eligible stations by Composite Risk Score
-      const level2Queue = records
-        .filter(r => r.eligible_level2 && !r.is_forced_dispatch)
-        .sort(byScoreAndTieBreak);
-
+      // Pass 2: remaining teams to Level 2 eligible stations by Composite Risk Score
+      const level2Queue = records.filter(r => r.eligible_level2 && !r.is_forced_dispatch).sort(byScoreAndTieBreak);
       for (const r of level2Queue) {
         if (teamsRemaining >= r.teams_required) {
           r.final_level = "Level 2 — Dispatch Team";
@@ -1546,34 +2229,443 @@
       }
 
       records.sort((a, b) => b.composite_score - a.composite_score);
+      return { records, fleetCapacity: fleet, teamsUsed: fleet - teamsRemaining, teamsRemaining, teamAssignments };
+    }
 
-      const wx0 = wxList[0]?.current || {};
-      const temps = wxList.map(w => Number(w?.current?.temperature_2m)).filter(Number.isFinite);
-      const scene = {
-        code: Number(wx0.weather_code ?? 0),
-        isDay: wx0.is_day === undefined ? 1 : Number(wx0.is_day),
-        temp: temps.length ? temps.reduce((a, b) => a + b, 0) / temps.length : null,
-        wind: records.reduce((a, r) => a + r.live_wind_ms, 0) / records.length,
-        avgPm25: records.reduce((a, r) => a + r.effective_pm25, 0) / records.length,
-        rehearsal: records.some(r => r.is_pm25_rehearsal),
-        time: wx0.time || ""
-      };
+    // ---------------- What-if simulator ----------------
+    const simParams = { fleet: null, pmDelta: 0, windOn: false, wind: 2, stationPm: {} };
 
-      return {
-        scene,
-        fetchTimeISO,
-        fleetCapacity,
-        teamsUsed: fleetCapacity - teamsRemaining,
-        teamsRemaining,
-        teamAssignments,
-        isFleetRehearsal,
-        summary,
-        records
-      };
+    function isSimActive() {
+      return simParams.fleet !== null || simParams.pmDelta !== 0 || simParams.windOn ||
+             Object.keys(simParams.stationPm).length > 0;
+    }
+
+    function buildView(state) {
+      if (!isSimActive()) return state;
+      const res = evaluatePolicy(state.inputs, {
+        fleetCapacity: simParams.fleet !== null ? simParams.fleet : state.fleetCapacity,
+        pmDelta: simParams.pmDelta,
+        windOverride: simParams.windOn ? simParams.wind : null,
+        stationPm: simParams.stationPm
+      });
+      return Object.assign({}, state, {
+        records: res.records,
+        fleetCapacity: res.fleetCapacity,
+        teamsUsed: res.teamsUsed,
+        teamsRemaining: res.teamsRemaining,
+        teamAssignments: res.teamAssignments,
+        isFleetRehearsal: false,
+        isSimulation: true
+      });
+    }
+
+    function syncSimControls(populate) {
+      if (liveState) {
+        if (populate) {
+          const sel = byId("simStation");
+          const ids = liveState.records.map(r => r.station_id).sort((a, b) => a.localeCompare(b));
+          const current = sel.value;
+          sel.innerHTML = ids.map(id => '<option value="' + escapeHtml(id) + '">' + escapeHtml(id) + '</option>').join("");
+          if (ids.includes(current)) sel.value = current;
+          byId("simFleet").max = String(Math.max(12, liveState.fleetCapacity));
+        }
+        const fleetVal = simParams.fleet !== null ? simParams.fleet : liveState.fleetCapacity;
+        byId("simFleet").value = String(fleetVal);
+        byId("simFleetVal").textContent = fleetVal + (simParams.fleet === null ? " (live)" : "");
+      }
+      byId("simDelta").value = String(simParams.pmDelta);
+      byId("simDeltaVal").textContent = (simParams.pmDelta > 0 ? "+" : "") + simParams.pmDelta + " µg/m³";
+      byId("simWindOn").checked = simParams.windOn;
+      byId("simWind").disabled = !simParams.windOn;
+      byId("simWind").value = String(simParams.wind);
+      byId("simWindVal").textContent = simParams.windOn ? simParams.wind.toFixed(1) + " m/s" : "live";
+      byId("simChips").innerHTML = Object.entries(simParams.stationPm).map(([id, v]) =>
+        '<span class="sim-chip">' + escapeHtml(id) + ': ' + escapeHtml(v) + ' µg/m³<button type="button" data-st="' + escapeHtml(id) + '" aria-label="Remove ' + escapeHtml(id) + '">&times;</button></span>'
+      ).join("");
+    }
+
+    function onSimChange() {
+      syncSimControls(false);
+      renderDecisionViews();
+    }
+
+    function addStationSim() {
+      const id = byId("simStation").value;
+      const raw = byId("simStationPm").value;
+      const v = Number(raw);
+      if (!id || raw === "" || !Number.isFinite(v) || v < 0) return;
+      simParams.stationPm[id] = Math.min(500, v);
+      byId("simStationPm").value = "";
+      onSimChange();
+    }
+
+    function resetSimulation() {
+      simParams.fleet = null;
+      simParams.pmDelta = 0;
+      simParams.windOn = false;
+      simParams.wind = 2;
+      simParams.stationPm = {};
+      byId("simStationPm").value = "";
+      onSimChange();
+    }
+
+    function setupSimulator() {
+      byId("simFleet").addEventListener("input", e => {
+        if (!liveState) return;
+        const v = Number(e.target.value);
+        simParams.fleet = (v === liveState.fleetCapacity) ? null : v;
+        onSimChange();
+      });
+      byId("simDelta").addEventListener("input", e => { simParams.pmDelta = Number(e.target.value); onSimChange(); });
+      byId("simWindOn").addEventListener("change", e => { simParams.windOn = e.target.checked; onSimChange(); });
+      byId("simWind").addEventListener("input", e => { simParams.wind = Number(e.target.value); onSimChange(); });
+      byId("simAdd").addEventListener("click", addStationSim);
+      byId("simStationPm").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addStationSim(); } });
+      byId("simChips").addEventListener("click", e => {
+        const b = e.target.closest("button[data-st]");
+        if (b) { delete simParams.stationPm[b.dataset.st]; onSimChange(); }
+      });
+    }
+
+    function condRank(level) {
+      const k = levelKey(level);
+      return k === "normal" ? 0 : k === "level1" ? 1 : 2;
+    }
+
+    function shortLevel(level) {
+      if (level.startsWith("Level 2 — Manual")) return "Level 2 · manual team";
+      const k = levelKey(level);
+      if (k === "dispatch") return "Level 2 · team";
+      if (k === "waitlist") return "Level 2 · waitlisted";
+      if (k === "level1") return "Level 1 advisory";
+      return "Normal";
+    }
+
+    function renderSimResult(state, view) {
+      const box = byId("simResult");
+      const on = !!view.isSimulation;
+      byId("simBadge").textContent = on ? "Simulation active" : "Simulation off";
+      byId("simBadge").classList.toggle("on", on);
+      byId("simReset").disabled = !on;
+
+      if (!on) {
+        box.innerHTML = '<p class="panel-sub" style="margin:0;">Move any control above to compare a what-if with today\'s live decision. Nothing here changes the live decision or the sign-off.</p>';
+        return;
+      }
+
+      const liveBy = Object.fromEntries(state.records.map(r => [r.station_id, r]));
+      const rows = [];
+      for (const s of view.records) {
+        const l = liveBy[s.station_id];
+        if (!l) continue;
+        if (l.final_level === s.final_level && l.teams_allocated === s.teams_allocated) continue;
+        const hadTeam = l.teams_allocated > 0, hasTeam = s.teams_allocated > 0;
+        let effect, cls = "";
+        if (!hadTeam && hasTeam) { effect = "Gains a team"; cls = "down"; }
+        else if (hadTeam && !hasTeam) {
+          if (levelKey(s.final_level) === "waitlist") { effect = "Loses its team (waitlisted)"; cls = "up"; }
+          else { effect = "Stands down"; cls = "down"; }
+        }
+        else if (condRank(s.final_level) > condRank(l.final_level)) { effect = "Escalates"; cls = "up"; }
+        else if (condRank(s.final_level) < condRank(l.final_level)) { effect = "Eases"; cls = "down"; }
+        else { effect = "Changes"; }
+        rows.push(
+          '<tr><td><strong>' + escapeHtml(s.station_id) + '</strong></td>' +
+          '<td>' + l.effective_pm25.toFixed(1) + ' &rarr; ' + s.effective_pm25.toFixed(1) + '</td>' +
+          '<td>' + escapeHtml(shortLevel(l.final_level)) + '</td>' +
+          '<td>' + escapeHtml(shortLevel(s.final_level)) + '</td>' +
+          '<td class="chg ' + cls + '">' + effect + '</td></tr>'
+        );
+      }
+
+      const count = (recs, keys) => recs.filter(r => keys.includes(levelKey(r.final_level))).length;
+      const kpi = (label, a, b) => '<div class="sim-kpi"><div class="k-label">' + label + '</div><div class="k-val">' + a + ' <small>live</small> &rarr; ' + b + ' <small>sim</small></div></div>';
+
+      box.innerHTML =
+        '<div class="sim-kpis">' +
+          kpi("Teams used", state.teamsUsed + "/" + state.fleetCapacity, view.teamsUsed + "/" + view.fleetCapacity) +
+          kpi("Level 2 stations", count(state.records, ["dispatch", "waitlist"]), count(view.records, ["dispatch", "waitlist"])) +
+          kpi("Waitlisted", count(state.records, ["waitlist"]), count(view.records, ["waitlist"])) +
+          '<div class="sim-kpi"><div class="k-label">Stations changed</div><div class="k-val">' + rows.length + '</div></div>' +
+        '</div>' +
+        (rows.length
+          ? '<div class="table-wrap"><table><thead><tr><th>Station</th><th>PM2.5 live &rarr; sim</th><th>Live decision</th><th>Simulated decision</th><th>Effect</th></tr></thead><tbody>' + rows.join("") + '</tbody></table></div>'
+          : '<p class="panel-sub" style="margin:0;">No station changes decision compared with live.</p>');
+    }
+
+    function updateSignoffControls(simOn) {
+      byId("approveBtn").disabled = simOn;
+      byId("printBtn").disabled = simOn;
+      byId("signoffSimNote").style.display = simOn ? "block" : "none";
+      document.querySelector(".signoff-bar").classList.toggle("paused", simOn);
+    }
+
+    // ---------------- Shift summary banner & sidebar badges ----------------
+    function renderSummary(view) {
+      const textEl = byId("summaryText"), dot = byId("summaryDot");
+      const recs = view.records;
+      if (!recs.length) return;
+
+      const dispatched = recs.filter(r => levelKey(r.final_level) === "dispatch").length;
+      const waitlisted = recs.filter(r => levelKey(r.final_level) === "waitlist").length;
+      const level1 = recs.filter(r => levelKey(r.final_level) === "level1").length;
+      const worst = recs.reduce((a, b) => (b.effective_pm25 > a.effective_pm25 ? b : a), recs[0]);
+
+      let lead;
+      if (dispatched + waitlisted > 0) {
+        lead = view.teamsUsed + " of " + view.fleetCapacity + (view.fleetCapacity === 1 ? " team" : " teams") + " dispatched";
+        if (waitlisted) lead += " · " + waitlisted + " station" + (waitlisted === 1 ? "" : "s") + " waitlisted";
+      } else {
+        lead = "No Level 2 stations";
+      }
+      let rest = "";
+      if (level1) rest += " · " + level1 + " on Level 1 advisory";
+      else if (dispatched + waitlisted === 0) rest += " · all stations normal";
+      rest += " · Highest: " + worst.station_id + " at " + worst.effective_pm25.toFixed(0) + " µg/m³ (AQI " + aqiFromPm25(worst.effective_pm25) + ")";
+
+      textEl.textContent = "";
+      const strong = document.createElement("strong");
+      strong.textContent = (view.isSimulation ? "SIMULATION · " : "") + lead;
+      const span = document.createElement("span");
+      span.className = "sum-muted";
+      span.textContent = rest;
+      textEl.append(strong, span);
+      dot.style.background = (dispatched + waitlisted) > 0 ? "#c83a31" : level1 > 0 ? "#e3b52a" : "#2f855a";
+    }
+
+    function renderSidebarBadges(view) {
+      const l2 = view.records.filter(r => ["dispatch", "waitlist"].includes(levelKey(r.final_level))).length;
+      const t = byId("sbBadgeTable");
+      t.textContent = l2 ? String(l2) : "";
+      t.classList.toggle("alert", l2 > 0);
+      byId("sbBadgeSim").textContent = view.isSimulation ? "ON" : "";
+    }
+
+    // ---------------- Data freshness ----------------
+    let feedError = null;
+    let lastFresh = { cls: "loading", text: "Connecting..." };
+
+    function parseStationTime(str) {
+      if (!str || str === "N/A") return null;
+      const m = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})(:\d{2})?$/.exec(str);
+      if (!m) return null;
+      const d = new Date(m[1] + (m[2] || ":00") + "+08:00");   // Open-Meteo times here are Asia/Shanghai (UTC+8)
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function formatAge(min) {
+      if (min < 1) return "under 1 min";
+      if (min < 60) return Math.round(min) + " min";
+      const h = Math.floor(min / 60), m = Math.round(min % 60);
+      return h + " h" + (m ? " " + m + " min" : "");
+    }
+
+    function localClock(d) {
+      return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function freshnessSummaryText() {
+      return "data status at approval: " + lastFresh.text;
+    }
+
+    function markFeedError(msg) {
+      feedError = { msg: msg, at: new Date() };
+      updateFreshness();
+    }
+
+    function updateFreshness() {
+      const badge = byId("freshBadge"), label = byId("freshText"), strip = byId("freshStrip"), msg = byId("freshMsg");
+      let cls = "loading", text = "Connecting...", stripText = "", title = "Waiting for live data";
+
+      if (!liveState) {
+        if (feedError) { cls = "error"; text = "No data · feed error"; stripText = "Could not load live data: " + feedError.msg; title = feedError.msg; }
+      } else {
+        const aqDate = parseStationTime(liveState.aqTime);
+        const ageMin = aqDate ? Math.max(0, (Date.now() - aqDate.getTime()) / 60000) : null;
+        const fetched = localClock(new Date(liveState.fetchTimeISO));
+        title = "Air quality reading: " + (liveState.aqTime || "n/a") + " CST · Weather reading: " + (liveState.wxTime || "n/a") + " CST · Fetched at " + fetched + " (this device)";
+
+        if (feedError) {
+          cls = "error";
+          text = "Refresh failed · showing data from " + fetched;
+          stripText = "Could not refresh the live feeds (" + feedError.msg + "). Showing the last good data, fetched at " + fetched + ". Check your connection or that the Google Sheet is still published, then retry.";
+        } else if (ageMin === null) {
+          cls = "aging";
+          text = "Data time unknown";
+          stripText = "The data timestamp could not be read, so its age is unknown. Treat the figures with caution and refresh.";
+        } else if (ageMin <= 90) {
+          cls = "ok";
+          text = "Live · data " + formatAge(ageMin) + " old";
+        } else if (ageMin <= 180) {
+          cls = "aging";
+          text = "Ageing · data " + formatAge(ageMin) + " old";
+          stripText = "The latest air-quality reading is " + formatAge(ageMin) + " old (" + liveState.aqTime.replace("T", " ") + " CST). Refresh before relying on today's allocation.";
+        } else {
+          cls = "stale";
+          text = "Stale · data " + formatAge(ageMin) + " old";
+          stripText = "The latest air-quality reading is " + formatAge(ageMin) + " old (" + liveState.aqTime.replace("T", " ") + " CST). The allocation may not reflect current conditions. Refresh before approving.";
+        }
+      }
+
+      lastFresh = { cls, text };
+      badge.className = "fresh " + cls;
+      badge.title = title;
+      label.textContent = text;
+      if (stripText) {
+        msg.textContent = stripText;
+        strip.className = "fresh-strip" + (cls === "aging" ? " aging" : "");
+        strip.style.display = "flex";
+      } else {
+        strip.style.display = "none";
+      }
+    }
+
+    // ---------------- Theme ----------------
+    function currentTheme() {
+      return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    }
+
+    function applyTheme(t, persist) {
+      document.documentElement.setAttribute("data-theme", t);
+      if (persist) { try { localStorage.setItem("theme", t); } catch (e) { /* storage may be blocked */ } }
+      const btn = byId("themeBtn");
+      if (btn) {
+        btn.setAttribute("aria-label", t === "dark" ? "Switch to light mode" : "Switch to dark mode");
+        btn.title = t === "dark" ? "Switch to light mode" : "Switch to dark mode";
+      }
+      if (lastState) renderFilteredWorkspace();   // redraw map markers with the right outline colour
+    }
+
+    function initTheme() {
+      applyTheme(currentTheme(), false);
+      byId("themeBtn").addEventListener("click", () => applyTheme(currentTheme() === "dark" ? "light" : "dark", true));
+      if (window.matchMedia) {
+        const mq = window.matchMedia("(prefers-color-scheme: dark)");
+        const follow = e => {
+          let stored = null;
+          try { stored = localStorage.getItem("theme"); } catch (err) { /* ignore */ }
+          if (!stored) applyTheme(e.matches ? "dark" : "light", false);
+        };
+        if (mq.addEventListener) mq.addEventListener("change", follow);
+      }
+    }
+
+    // ---------------- Sidebar ----------------
+    function isMobileLayout() {
+      return window.matchMedia ? window.matchMedia("(max-width: 900px)").matches : false;
+    }
+
+    function setSidebarCollapsed(collapsed, persist) {
+      document.body.classList.toggle("sb-collapsed", collapsed);
+      const btn = byId("sbCollapse");
+      btn.setAttribute("aria-expanded", String(!collapsed));
+      btn.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
+      if (persist) { try { localStorage.setItem("sbCollapsed", collapsed ? "1" : "0"); } catch (e) { /* ignore */ } }
+      setTimeout(() => { if (map) map.invalidateSize(); }, 320);
+    }
+
+    function setMobileSidebar(open) {
+      document.body.classList.toggle("sb-open", open);
+    }
+
+    function setActiveNav(id) {
+      document.querySelectorAll(".sb-link").forEach(a => {
+        const on = a.dataset.target === id;
+        a.classList.toggle("active", on);
+        if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+      });
+    }
+
+    function updateScrollSpy() {
+      const ids = Array.from(document.querySelectorAll(".sb-link")).map(a => a.dataset.target);
+      const line = window.innerHeight * 0.3;
+      let active = ids[0];
+      for (const id of ids) {
+        const el = byId(id);
+        if (el && el.getBoundingClientRect().top <= line) active = id;
+      }
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) active = ids[ids.length - 1];
+      setActiveNav(active);
+    }
+
+    function initSidebar() {
+      let stored = null;
+      try { stored = localStorage.getItem("sbCollapsed"); } catch (e) { /* ignore */ }
+      const startCollapsed = stored !== null ? stored === "1" : window.innerWidth < 1200;
+      setSidebarCollapsed(startCollapsed, false);
+
+      byId("sbCollapse").addEventListener("click", () => {
+        if (isMobileLayout()) setMobileSidebar(false);
+        else setSidebarCollapsed(!document.body.classList.contains("sb-collapsed"), true);
+      });
+      byId("sbOpen").addEventListener("click", () => setMobileSidebar(true));
+      byId("sbBackdrop").addEventListener("click", () => setMobileSidebar(false));
+      document.addEventListener("keydown", e => { if (e.key === "Escape") setMobileSidebar(false); });
+
+      document.querySelectorAll(".sb-link").forEach(a => {
+        a.addEventListener("click", e => {
+          e.preventDefault();
+          const id = a.dataset.target;
+          const target = byId(id);
+          if (!target) return;
+          if (id === "sec-policy") target.open = true;
+          if (target.scrollIntoView) target.scrollIntoView({ behavior: "smooth", block: "start" });
+          try { history.replaceState(null, "", "#" + id); } catch (err) { /* ignore */ }
+          setActiveNav(id);
+          setMobileSidebar(false);
+        });
+      });
+
+      let ticking = false;
+      window.addEventListener("scroll", () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => { updateScrollSpy(); ticking = false; });
+      }, { passive: true });
+      updateScrollSpy();
+    }
+
+    // ---------------- Rendering the decision views (live or simulated) ----------------
+    function renderDecisionViews() {
+      const state = liveState;
+      if (!state) return;
+      const view = buildView(state);
+      lastState = view;
+      const simOn = !!view.isSimulation;
+      document.body.classList.toggle("sim-mode", simOn);
+
+      byId("statFleet").innerHTML =
+        view.teamsUsed + " / " + view.fleetCapacity + " teams" +
+        (simOn ? '<span class="badge b-sim">SIMULATION</span>' : (state.isFleetRehearsal ? '<span class="badge b-reh">REHEARSAL FLEET</span>' : ""));
+      byId("statFleetSub").textContent = simOn
+        ? "Simulated fleet (live: " + state.fleetCapacity + " teams)"
+        : (state.isFleetRehearsal ? "Overridden via override_teams_available" : "Default morning shift capacity (Rule 5)");
+
+      const dispatched = view.records.filter(r => levelKey(r.final_level) === "dispatch").length;
+      const waitlisted = view.records.filter(r => levelKey(r.final_level) === "waitlist").length;
+      const level1Count = view.records.filter(r => levelKey(r.final_level) === "level1").length;
+      byId("statL2").textContent = (dispatched + waitlisted) + " stations";
+      byId("statL2Sub").textContent = dispatched + " dispatched, " + waitlisted + " waitlisted";
+      byId("cardL2").style.borderTopColor = (dispatched + waitlisted) > 0 ? "#b3261e" : (level1Count > 0 ? "#c79a12" : "#2f855a");
+      byId("cardFleet").style.borderTopColor = view.teamsUsed > 0 ? "#b3261e" : "#186291";
+
+      renderFleetStrip(view);
+
+      if (!selectedStationId || !view.records.some(r => r.station_id === selectedStationId)) {
+        selectedStationId = view.records[0]?.station_id || null;
+      }
+      renderFilteredWorkspace();
+      renderRangeChart(view);
+      renderStationDetail(view.records.find(r => r.station_id === selectedStationId));
+
+      renderSummary(view);
+      renderSidebarBadges(view);
+      renderSimResult(state, view);
+      updateSignoffControls(simOn);
     }
 
     function renderFleetStrip(state) {
-      const strip = document.getElementById("fleetStrip");
+      const strip = byId("fleetStrip");
       let html = '<span class="fleet-strip-label">Shift teams (' + state.teamsUsed + '/' + state.fleetCapacity + '):</span>';
       if (state.fleetCapacity === 0) {
         html += '<span class="team-slot standby">0 teams available</span>';
@@ -1588,71 +2680,86 @@
           }
         }
       }
-      if (state.isFleetRehearsal) {
-        html += '<span class="badge b-reh">REHEARSAL FLEET</span>';
-      }
+      if (state.isSimulation) html += '<span class="badge b-sim">SIMULATION</span>';
+      else if (state.isFleetRehearsal) html += '<span class="badge b-reh">REHEARSAL FLEET</span>';
       strip.innerHTML = html;
     }
 
-    function renderDrawerInsights(summary) {
-      const ni = summary.network_insights || {};
-      const md = summary.metadata || {};
-      const dp = summary.diurnal_pattern || {};
-      const yt = summary.yearly_trend || {};
-      const ul = document.getElementById("drawerInsightsList");
-      ul.innerHTML =
-        '<li><strong>Scale &amp; period:</strong> ' + Number(md.clean_rows || 0).toLocaleString() + ' clean hourly records across 12 stations (' + escapeHtml(md.dataset || "2013–2017") + ').</li>' +
-        '<li><strong>Overall network baseline:</strong> Mean PM2.5 is <strong>' + (ni.overall_mean_pm25 ?? "--") + ' µg/m³</strong>; <strong>' + (ni.overall_exceed_75_pct ?? "--") + '%</strong> of all hours exceed 75 µg/m³.</li>' +
-        '<li><strong>Calm-wind inversion trap:</strong> At wind &lt; 1.5 m/s, mean PM2.5 jumps to <strong>' + (ni.calm_mean_pm25 ?? "--") + ' µg/m³</strong> vs <strong>' + (ni.windy_mean_pm25 ?? "--") + ' µg/m³</strong> when wind &gt;= 3.0 m/s.</li>' +
-        '<li><strong>Seasonal swing:</strong> Winter heating months (Nov–Feb) average <strong>' + (ni.winter_mean_pm25 ?? "--") + ' µg/m³</strong> vs <strong>' + (ni.summer_mean_pm25 ?? "--") + ' µg/m³</strong> in summer (Jun–Aug).</li>' +
-        '<li><strong>Time-of-day pattern:</strong> Cleanest hour is <strong>' + (dp.cleanest_hour_cst ?? "--") + ':00 CST</strong> (' + (dp.cleanest_hour_mean_pm25 ?? "--") + ' µg/m³) vs worst at <strong>' + (dp.worst_hour_cst ?? "--") + ':00 CST</strong> (' + (dp.worst_hour_mean_pm25 ?? "--") + ' µg/m³).</li>' +
-        '<li><strong>Full-year trend (2014 &rarr; 2016):</strong> Mean PM2.5 shifted from <strong>' + (yt["2014"]?.mean_pm25 ?? "--") + '</strong> (2014) to <strong>' + (yt["2016"]?.mean_pm25 ?? "--") + ' µg/m³</strong> (2016).</li>';
-    }
-
     function renderState(state) {
-      lastState = state;
+      liveState = state;
+      feedError = null;
 
-      document.getElementById("statFleet").innerHTML =
-        state.teamsUsed + " / " + state.fleetCapacity + " teams" +
-        (state.isFleetRehearsal ? '<span class="badge b-reh">REHEARSAL FLEET</span>' : "");
-      document.getElementById("statFleetSub").textContent =
-        state.isFleetRehearsal ? "Overridden via override_teams_available" : "Default morning shift capacity (Rule 5)";
+      const sampleTime = state.aqTime || "N/A";
+      byId("statTime").textContent = sampleTime.replace("T", " ");
+      byId("statTimeSub").textContent = "Fetched " + new Date(state.fetchTimeISO).toLocaleTimeString();
 
-      const dispatched = state.records.filter(r => levelKey(r.final_level) === "dispatch").length;
-      const waitlisted = state.records.filter(r => r.final_level.startsWith("Level 2 — Waitlisted")).length;
-      const level1Count = state.records.filter(r => r.final_level.startsWith("Level 1")).length;
-      document.getElementById("statL2").textContent = (dispatched + waitlisted) + " stations";
-      document.getElementById("statL2Sub").textContent = dispatched + " dispatched, " + waitlisted + " waitlisted";
-
-      const sevColor = (dispatched + waitlisted) > 0 ? "#b3261e" : (level1Count > 0 ? "#c79a12" : "#2f855a");
-      document.getElementById("cardL2").style.borderTopColor = sevColor;
-      document.getElementById("cardFleet").style.borderTopColor = state.teamsUsed > 0 ? "#b3261e" : "#186291";
-
-      const sampleTime = state.records[0]?.live_aq_time || "N/A";
-      document.getElementById("statTime").textContent = sampleTime.replace("T", " ");
-      document.getElementById("statTimeSub").textContent = "Fetched " + new Date(state.fetchTimeISO).toLocaleTimeString();
-
-      renderFleetStrip(state);
       renderDrawerInsights(state.summary);
-
-      if (!selectedStationId || !state.records.some(r => r.station_id === selectedStationId)) {
-        selectedStationId = state.records[0]?.station_id || null;
-      }
-
-      renderFilteredWorkspace();
-      renderRangeChart(state);
-      const activeRec = state.records.find(r => r.station_id === selectedStationId);
-      renderStationDetail(activeRec);
       renderScene(state.scene);
+      renderConditions(state);
+      syncSimControls(true);
+      renderDecisionViews();
 
-      document.getElementById("signoffStatus").innerHTML =
+      byId("signoffStatus").innerHTML =
         "<strong>Human sign-off:</strong> Pending review by Head of Environmental Compliance &amp; Field Operations.";
 
-      document.getElementById("provenanceLine").textContent =
+      byId("provenanceLine").textContent =
         "Sources read live at " + state.fetchTimeISO + ": Google Sheet CSV (operational weights/notes/rehearsal columns), Open-Meteo Air Quality & Weather APIs (station time: " + sampleTime + " CST), and stored summary.json (" + state.summary.metadata.clean_rows.toLocaleString() + " clean UCI records, 2013–2017).";
+      updateFreshness();
     }
 
-    // ---------------- Header illustration reacts to live weather ----------------
+    // ---------------- Hero scene: skyline + weather ----------------
+    function seededRandom(seed) {
+      let s = seed;
+      return () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
+    }
+
+    function buildSkyline() {
+      const far = document.getElementById("sceneFar");
+      const near = document.getElementById("sceneNear");
+      const wins = document.getElementById("sceneWindows");
+      const stars = document.getElementById("sceneStars");
+      if (!far || !near || !wins || !stars || far.childElementCount) return;
+
+      const r = seededRandom(20261211);
+      const ground = 390;
+      const heightFactor = x => 0.42 + (x / 1200) * 0.8;
+
+      let farHtml = "";
+      for (let x = -10; x < 1210;) {
+        const w = 28 + r() * 44;
+        const h = (60 + r() * 110) * heightFactor(x);
+        farHtml += '<rect x="' + x.toFixed(0) + '" y="' + (ground - h).toFixed(0) + '" width="' + w.toFixed(0) + '" height="' + h.toFixed(0) + '"/>';
+        x += w + r() * 6;
+      }
+      far.innerHTML = farHtml;
+
+      let nearHtml = "", winHtml = "";
+      for (let x = 14; x < 1200;) {
+        const w = 34 + r() * 40;
+        const h = (90 + r() * 130) * heightFactor(x);
+        const y = ground - h;
+        nearHtml += '<rect x="' + x.toFixed(0) + '" y="' + y.toFixed(0) + '" width="' + w.toFixed(0) + '" height="' + h.toFixed(0) + '"/>';
+        const cols = Math.max(1, Math.floor((w - 10) / 12));
+        const rows = Math.min(8, Math.floor((h - 14) / 18));
+        for (let cI = 0; cI < cols; cI++) {
+          for (let rI = 0; rI < rows; rI++) {
+            if (r() < 0.32) {
+              winHtml += '<rect x="' + (x + 6 + cI * 12).toFixed(0) + '" y="' + (y + 8 + rI * 18).toFixed(0) + '" width="5" height="6"/>';
+            }
+          }
+        }
+        x += w + 18 + r() * 60;
+      }
+      near.innerHTML = nearHtml;
+      wins.innerHTML = winHtml;
+
+      let starHtml = "";
+      for (let i = 0; i < 70; i++) {
+        starHtml += '<circle cx="' + (r() * 1200).toFixed(0) + '" cy="' + (r() * 210).toFixed(0) + '" r="' + (0.8 + r() * 1.1).toFixed(1) + '"/>';
+      }
+      stars.innerHTML = starHtml;
+    }
+
     const WEATHER_CODES = {
       0: ["Clear sky", 0], 1: ["Mainly clear", 1], 2: ["Partly cloudy", 2], 3: ["Overcast", 3],
       45: ["Fog", 3, { fog: true }], 48: ["Freezing fog", 3, { fog: true }],
@@ -1687,6 +2794,7 @@
     function renderScene(sc) {
       const $ = id => document.getElementById(id);
       if (!sc || !$("headerArt")) return;
+      buildSkyline();
 
       const w = weatherInfo(sc.code);
       const day = sc.isDay !== 0;
@@ -1718,6 +2826,7 @@
       $("cloudA").setAttribute("opacity", w.cloud >= 1 ? "1" : "0");
       $("cloudB").setAttribute("opacity", w.cloud >= 2 ? "1" : "0");
       $("cloudC").setAttribute("opacity", w.cloud >= 3 ? "1" : "0");
+      $("cloudD").setAttribute("opacity", w.cloud >= 3 ? "1" : "0");
 
       $("sceneWindows").setAttribute("opacity", day ? "0.3" : "0.95");
 
@@ -1725,31 +2834,31 @@
       $("sceneBolt").setAttribute("opacity", w.thunder ? "0.9" : "0");
       $("sceneBolt").style.display = w.thunder ? "" : "none";
 
-      const windLines = sc.wind >= 8 ? 5 : sc.wind >= 5 ? 3 : sc.wind >= 3 ? 1 : 0;
+      const windLines = sc.wind >= 8 ? 6 : sc.wind >= 5 ? 4 : sc.wind >= 3 ? 2 : 0;
       const key = w.rain + "-" + w.snow + "-" + windLines;
       if (key !== lastParticleKey) {
         lastParticleKey = key;
         const rnd = (a, b) => a + Math.random() * (b - a);
 
-        const rainCount = [0, 16, 32, 52][w.rain];
+        const rainCount = [0, 45, 90, 150][w.rain];
         let rain = "";
         for (let i = 0; i < rainCount; i++) {
-          const x = rnd(0, 430).toFixed(1), y = rnd(0, 30).toFixed(1);
-          rain += '<line class="rain-drop" x1="' + x + '" y1="' + y + '" x2="' + (x - 3).toFixed(1) + '" y2="' + (Number(y) + 9).toFixed(1) + '" stroke="#d4e6f3" stroke-width="1.2" stroke-linecap="round" opacity="0.6" style="animation-delay:-' + rnd(0, 0.85).toFixed(2) + 's"/>';
+          const x = rnd(0, 1240), y = rnd(0, 60);
+          rain += '<line class="rain-drop" x1="' + x.toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + (x - 6).toFixed(1) + '" y2="' + (y + 18).toFixed(1) + '" stroke="#d4e6f3" stroke-width="1.4" stroke-linecap="round" opacity="0.6" style="animation-delay:-' + rnd(0, 0.9).toFixed(2) + 's"/>';
         }
         $("sceneRain").innerHTML = rain;
 
-        const snowCount = [0, 14, 28, 46][w.snow];
+        const snowCount = [0, 35, 70, 120][w.snow];
         let snow = "";
         for (let i = 0; i < snowCount; i++) {
-          snow += '<circle class="snow-flake" cx="' + rnd(0, 430).toFixed(1) + '" cy="' + rnd(0, 30).toFixed(1) + '" r="' + rnd(1.2, 2.6).toFixed(1) + '" fill="#ffffff" opacity="0.8" style="animation-delay:-' + rnd(0, 5).toFixed(2) + 's;animation-duration:' + rnd(4, 7).toFixed(1) + 's"/>';
+          snow += '<circle class="snow-flake" cx="' + rnd(0, 1200).toFixed(1) + '" cy="' + rnd(0, 60).toFixed(1) + '" r="' + rnd(1.4, 3.2).toFixed(1) + '" fill="#ffffff" opacity="0.8" style="animation-delay:-' + rnd(0, 6).toFixed(2) + 's;animation-duration:' + rnd(5, 9).toFixed(1) + 's"/>';
         }
         $("sceneSnow").innerHTML = snow;
 
         let wind = "";
         for (let i = 0; i < windLines; i++) {
-          const y = rnd(30, 125).toFixed(1);
-          wind += '<line class="wind-streak" x1="0" y1="' + y + '" x2="' + rnd(30, 60).toFixed(0) + '" y2="' + y + '" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity="0.5" style="animation-delay:-' + rnd(0, 2.2).toFixed(2) + 's"/>';
+          const y = rnd(60, 300).toFixed(1);
+          wind += '<line class="wind-streak" x1="0" y1="' + y + '" x2="' + rnd(70, 130).toFixed(0) + '" y2="' + y + '" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.5" style="animation-delay:-' + rnd(0, 2.6).toFixed(2) + 's"/>';
         }
         $("sceneWind").innerHTML = wind;
       }
@@ -1819,13 +2928,18 @@
     }
 
     async function refreshAllData() {
+      const rb = document.getElementById("refreshBtn");
+      if (rb) rb.classList.add("busy");
       try {
         const state = await computeLiveState();
         renderState(state);
         return state;
       } catch (err) {
         showError(err.message);
+        markFeedError(err.message);
         return null;
+      } finally {
+        if (rb) rb.classList.remove("busy");
       }
     }
 
@@ -1840,8 +2954,13 @@
       btn.textContent = "Fetching live sources & asking AI...";
 
       try {
-        const state = await computeLiveState();
-        if (!state) return;
+        let state;
+        try {
+          state = await computeLiveState();
+        } catch (feedErr) {
+          markFeedError(feedErr.message);
+          throw feedErr;
+        }
         renderState(state);
 
         if (WORKER_URL.includes("PASTE_YOUR")) {
@@ -1903,8 +3022,16 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      initTheme();
+      initSidebar();
+      setupSimulator();
+      syncSimControls(false);
+      buildSkyline();
       initMap();
+      byId("refreshBtn").addEventListener("click", () => refreshAllData());
       refreshAllData();
+      setInterval(updateFreshness, 30000);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) updateFreshness(); });
     });
   </script>
 </body>
