@@ -2823,7 +2823,8 @@
           "2. Every number you state MUST cite its exact source and timestamp/period (e.g., 'Open-Meteo live at ...', 'Google Sheet', or 'UCI Historical Summary 2013–2017').",
           "3. Mention any [REHEARSAL] overrides or manual dispatch note overrides clearly.",
           "4. If the question is out of scope under Rule 6 (indoor HVAC, chemical spills, factory fines, medical advice, multi-month budgeting) or cannot be answered from the provided JSON, honestly refuse and redirect per Rule 6.",
-          "5. Keep answers concise, structured, and executive-ready. End with a reminder that a human makes the final decision."
+          "5. If it is in scope but cannot be answered from the provided JSON, say the data doesn't cover it and do not guess.",
+          "6. Keep answers concise, structured, and executive-ready. End with a reminder that a human makes the final decision."
         ].join("\n");
 
         const stationJson = JSON.stringify(
